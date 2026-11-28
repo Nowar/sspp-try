@@ -110,7 +110,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="sum" style="margin-top:12px">這次調整要買賣的金額（萬台幣，右買左賣）</div><div class="sum" id="cv2r"></div><div class="ch" id="cv2w" style="height:260px"><canvas id="cv2"></canvas></div><div class="note" id="cv2n"></div>
 <div style="margin-top:12px"><div class="sum">資產類別</div><div class="ch" style="height:220px"><canvas id="cv3"></canvas></div></div>
 <div class="note">圓環：外圈是 B 調整後，內圈是 A 調整前。單一市場股票指 0050、卓越50連結基金、2454（集中在台灣）。</div></details>
-<div class="tabs"><button id="tbD">股利</button><button id="tbS">變化</button><button id="tbQ">即時</button></div>
+<div class="tabs"><button id="tbD">股利</button><button id="tbS">變化</button><button id="tbQ">即時</button><button id="tbW">提領試算</button></div>
 <section id="tabS" style="display:none">
 <div class="card"><h2>新增紀錄</h2>
 <div class="dvf"><input type="date" id="dvsd"><button id="dvsfill" class="btn2">帶入目前數值</button></div>
@@ -159,6 +159,18 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="lng"><div>目前動用餘額（萬）<input type="number" id="ln3b" min="0" step="any" inputmode="decimal"></div><div>年利率（%）<input type="number" id="ln3r" min="0" step="0.01" inputmode="decimal"></div><div>額度（萬，可不填）<input type="number" id="ln3c" min="0" step="any" inputmode="decimal"></div></div>
 <div class="note" id="ln3s" style="white-space:pre-line;color:var(--tx)"></div></div>
 <div class="note" id="lnsum" style="margin-top:10px;white-space:pre-line"></div></details>
+</section>
+<section id="tabW" style="display:none">
+<div class="card"><div class="row"><h2 style="margin:0">提領試算</h2><button id="ww_q" class="btn2">更新報價</button></div>
+<div class="sl" style="margin:4px 0 8px"><div class="row"><label>提領金額</label><b id="ww_amtv"></b></div><input type="range" id="ww_amt" min="50" max="100" step="1" value="50"></div>
+<div class="row"><label>股票 %<div class="sum" id="ww_sth"></div></label><input type="number" id="ww_st" min="0" max="100" step="any" inputmode="decimal"></div>
+<div class="row"><label>債券 %<div class="sum" id="ww_bdh"></div></label><input type="number" id="ww_bd" min="0" max="100" step="any" inputmode="decimal"></div>
+<div class="row"><label>黃金 %<div class="sum" id="ww_gdh"></div></label><input type="number" id="ww_gd" min="0" max="100" step="any" inputmode="decimal"></div>
+<div class="row"><label>現金 %<div class="sum" id="ww_csh"></div></label><input type="number" id="ww_cs" min="0" max="100" step="any" inputmode="decimal"></div>
+<div class="warn" id="ww_msg" style="display:none;margin:8px 0 0"></div>
+<div class="note">四格比例加總要等於 100%；留一格空白會自動用 100 減出來。</div></div>
+<div class="card" id="ww_card" style="display:none"><div id="ww_out"></div>
+<div class="note">目前持有依類別加總（股票含 0050、2454、00646 等全部股票部位）。提領後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT、黃金用 GLDM 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然夠提領。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
 </section>
 <div class="sub" id="src"></div>
 </main>
@@ -226,10 +238,10 @@ if(SHM)N.forEach((n,i)=>{const s0=NUM('sh_'+n)||0,dl=DL(n),ns=s0+dl;$('dm'+i).te
 else N.forEach((_,i)=>{const v=w[i]*tot,d=v-a[i],sh=Math.round(d*1e4/PX[i]);$('bm'+i).textContent=`≈ ${fm(v)}（${d>=0?'+':''}${fm(d)}，約 ${sh>=0?'+':''}${sh.toLocaleString('en-US')} ${UN(i)}）`+(tot>0&&Math.abs(a[i]/tot-w[i])<=Math.min(.05,.25*w[i])+1e-12&&(a[i]>0||w[i]>0)?'｜未達 5/25 門檻':'')});
 if(!SHM)$('sb').textContent+='｜總額 '+fm(tot);
 {const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});$('bcls').innerHTML=`現金：黃金：債券：股票 ＝ <b>${['現金','黃金','債券','股票'].map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>單一市場曝險佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}
-drawAlloc(a,tot,w)}
+drawAlloc(a,tot,w);if(CURTAB=='W')wwRender()}
 
-let CURTAB='S';function tab(k){CURTAB=k;if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
-['S','D','Q'].forEach(x=>{$('tab'+x).style.display=x==k?'':'none';$('tb'+x).classList.toggle('on',x==k)});try{localStorage.setItem('pc4tab',k)}catch(e){}
+let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
+['S','D','Q','W'].forEach(x=>{$('tab'+x).style.display=x==k?'':'none';$('tb'+x).classList.toggle('on',x==k)});try{localStorage.setItem('pc4tab',k)}catch(e){}
 Object.values(charts).forEach(c=>c.resize&&c.resize())}
 // ---------- 股利紀錄 ----------
 let DV=[],DVOK=false,DVP=0;const DVPS=10;
@@ -411,6 +423,41 @@ $('qt').innerHTML=h;QTV=tv;qNet();const d=lv-lp;
 $('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b class="${cl(d)}">${d>=0?'+':''}${d.toFixed(1)} 萬（${d>=0?'+':''}${(lp?d/lp*100:0).toFixed(2)}%）</b><span class="sum">（${ln} 檔盤中）</span>`:'<span class="sum">目前持有的標的都不在盤中</span>'):'A 區沒有填持有股數，只顯示報價';
 const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新於 ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`}
 catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
+// ---------- 提領試算 ----------
+const WFR=5;  // 單筆買賣未達 5 萬不調整（摩擦成本 > 0.2%）
+function wwRender(){const yn=v=>Math.round(v*1e4).toLocaleString('en-US')+' 元',ys=v=>{const r=Math.round(v*1e4);return(r>=0?'+':'−')+Math.abs(r).toLocaleString('en-US')+' 元'},fm=x=>x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' 萬';const o=$('ww_out'),m=$('ww_msg');if(!o)return;
+const C=['股票','債券','黃金','現金'],ID={股票:'ww_st',債券:'ww_bd',黃金:'ww_gd',現金:'ww_cs'},TK={股票:'VT',債券:'GOVT',黃金:'GLDM'};
+const a=aAmt(),cur={股票:0,債券:0,黃金:0,現金:0};N.forEach((n,i)=>cur[CLS(n)]+=a[i]);const T=C.reduce((s,c)=>s+cur[c],0);
+C.forEach(c=>{$(ID[c]+'h').textContent=T?`目前 ${(cur[c]/T*100).toFixed(1)}%（${fm(cur[c])}）`:'';$(ID[c]).placeholder=''});
+const raw=C.map(c=>$(ID[c]).value.trim()),bl=raw.map((v,j)=>v===''?j:-1).filter(j=>j>=0),sv=raw.reduce((s,v)=>s+(v===''?0:+v||0),0),p=raw.map(v=>v===''?0:+v||0);
+let warn='';const r1=x=>+x.toFixed(2);
+if(bl.length==1){p[bl[0]]=100-sv;$(ID[C[bl[0]]]).placeholder=r1(100-sv)+'（自動）';if(100-sv<-1e-9)warn=`其他三格加總 ${r1(sv)}%，已超過 100%`}
+else if(Math.abs(sv-100)>1e-9)warn=`四格加總 ${r1(sv)}%，不等於 100%`+(bl.length>1?'（可以留一格空白自動補）':'');
+const W=+$('ww_amt').value||0;$('ww_amtv').textContent=W+' 萬';
+if(!warn&&!(T>0))warn='A 區沒有填持有股數';
+if(!warn&&W>T)warn=`提領 ${fm(W)} 超過目前總值 ${fm(T)}`;
+m.textContent=warn;m.style.display=warn?'':'none';$('ww_card').style.display=warn?'none':'';if(warn){o.innerHTML='';return}
+const T2=T-W,tg={},d={};C.forEach((c,j)=>{tg[c]=T2*p[j]/100;d[c]=tg[c]-cur[c]});
+const TR=['股票','債券','黃金'].filter(c=>N.includes(TK[c]));let act=[...TR],x={};const sk=[];
+// 一次拿掉一個「調整後金額最小且未達門檻」的項目，把它的差額依目標金額比例分給還在調整的項目，重算到穩定為止
+for(;;){const gap=TR.filter(c=>!act.includes(c)).reduce((s,c)=>s+d[c],0),tw=act.reduce((s,c)=>s+tg[c],0);x={};TR.forEach(c=>x[c]=0);
+act.forEach(c=>x[c]=d[c]+gap*(tw>1e-9?tg[c]/tw:1/act.length));
+const lo=act.filter(c=>Math.abs(x[c])<WFR).sort((u,v)=>Math.abs(x[u])-Math.abs(x[v]))[0];if(lo==null)break;act=act.filter(c=>c!=lo);sk.push(lo)}
+const R1=TR.map(c=>{const t=TK[c],i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null),n=act.includes(c)?Math.round(x[c]*1e4/px):0;return{c,t,i,px,live,n,amt:n*px/1e4,hold:NUM('sh_'+t)||0}});
+const AM={};R1.forEach(r=>AM[r.c]=r.amt);const cash2=cur['現金']-R1.reduce((s,r)=>s+r.amt,0)-W,af={...cur};R1.forEach(r=>af[r.c]+=r.amt);af['現金']=cash2;
+const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',sg=v=>(v>=0?'+':'−')+fm(Math.abs(v));
+let h=`<div class="sum" style="font-size:14px;color:var(--tx)">目前總值 <b>${fm(T)}</b> − 提領 <b>${fm(W)}</b> ＝ 提領後 <b>${fm(T2)}</b></div>`;
+h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>交易後</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T)}</span></td><td>${fm(tg[c])}<br><span class="sum">${P(tg[c],T2)}</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T2)}</span></td></tr>`).join('')+'</table></div>';
+h+='<h2 style="margin-top:14px">買賣</h2><div class="tw"><table><tr><th>標的</th><th>價格</th><th>動作</th><th>金額</th></tr>'+R1.map(r=>{const u=UD(r.i),pr=(u?'US$ '+(r.px/LFX).toFixed(2):'NT$ '+r.px.toFixed(2))+`<br><span class="sum">${r.live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[r.t]?' '+DATA.asof[r.t].slice(5).replace('-','/'):'')}</span>`;
+const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買進':'賣出'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`;
+return `<tr><td>${r.t}<br><span class="sum">${r.c}</span></td><td>${pr}</td><td>${act2}</td><td>${r.n?ys(r.amt):'<span class="sum">原差 '+ys(d[r.c])+'</span>'}</td></tr>`}).join('')+'</table></div>';
+const nt=[];
+if(sk.length)nt.push(sk.map(c=>`${c}（${TK[c]}）原本要${d[c]>=0?'買':'賣'} ${yn(Math.abs(d[c]))}`).join('、')+`，未達 ${WFR} 萬，這次不調整；`+(act.length?`差額 ${ys(sk.reduce((s,c)=>s+d[c],0))} 改由 ${act.join('、')} 依目標金額比例分攤。`:'全部項目都不調整，差額由現金支應。'));
+R1.forEach(r=>{if(r.n<0&&-r.n>r.hold)nt.push(`${r.t} 要賣 ${(-r.n).toLocaleString('en-US')} 股，但 A 區只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。`)});
+const buy=R1.reduce((s,r)=>s+Math.max(0,r.amt),0),sell=R1.reduce((s,r)=>s+Math.max(0,-r.amt),0);
+nt.push(`賣出合計 ${yn(sell)}、買進合計 ${yn(buy)}；交易後現金 ${cash2<0?'−'+yn(-cash2):yn(cash2)}（提領後的目標 ${yn(tg['現金'])}，差 ${(()=>{const v=Math.round((cash2-tg['現金'])*1e4);return (v>=0?'+':'−')+Math.abs(v).toLocaleString('en-US')})()} 元）。`);
+if(cash2<-1e-9)nt.push('交易後現金不夠提領，請多賣一些或降低提領金額。');
+h+=`<div class="note" style="color:var(--tx);white-space:pre-line">${nt.join('\n')}</div>`;o.innerHTML=h}
 // ---------- 輸出 PDF（列印成 PDF 的快照：第 1 頁現況、第 2 頁起股利）----------
 let QQ=null,QQT=null,LFX=1;
 // A/B 區用的單價：有即時報價就用即時價與即時匯率，否則用建置時的收盤價
@@ -534,7 +581,7 @@ document.querySelectorAll('input.numc').forEach(e=>{fmtNum(e);e.addEventListener
 document.querySelectorAll('input[type=number],input[type=range],input[type=month],input.numc,select').forEach(e=>!e.id.startsWith('dv')&&e.id!='qcol'&&e.addEventListener('input',()=>{showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showB);
 $('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')!='0'}catch(e){}$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});try{$('bdet').open=localStorage.getItem('pc4bopen')=='1'}catch(e){}$('bdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4bopen',$('bdet').open?'1':'0')}catch(e){}});
-try{$('adet').open=localStorage.getItem('pc4aopen')!='0'}catch(e){}$('adet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aopen',$('adet').open?'1':'0')}catch(e){}if($('adet').open)showB()});$('txbtn').onclick=genText;$('txcp').onclick=copyText;$('hidez').addEventListener('change',()=>{save();markSet();showB();if(CURTAB=='Q')qLoad()});$('tbQ').onclick=()=>tab('Q');$('qbtn').onclick=qLoad;
+try{$('adet').open=localStorage.getItem('pc4aopen')!='0'}catch(e){}$('adet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aopen',$('adet').open?'1':'0')}catch(e){}if($('adet').open)showB()});$('txbtn').onclick=genText;$('txcp').onclick=copyText;$('hidez').addEventListener('change',()=>{save();markSet();showB();if(CURTAB=='Q')qLoad()});$('tbQ').onclick=()=>tab('Q');$('tbW').onclick=()=>tab('W');$('ww_q').onclick=()=>qLoad().then(wwRender);$('qbtn').onclick=qLoad;
 const qc=()=>{try{document.body.classList.toggle('gup',$('qcol').value=='g')}catch(e){}};$('qcol').onchange=()=>{qc();save();markSet()};qc();
 {const t=new Date();$('dvd').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
 $('dvt').innerHTML='<option value="">其他</option>'+[...N].filter(t=>!ISC(t)&&t!='0050F').sort(TKS).map(t=>`<option${t=='GOVT'?' selected':''}>${t}</option>`).join('');
@@ -557,7 +604,7 @@ dvLoad();DVOK=true;dvRender();vInit();
 [1,2].forEach(i=>{$('ln'+i+'ppb').onclick=()=>lnAdd(i);lnRender(i)});
 document.querySelectorAll('[id^=ln]').forEach(e=>{e.addEventListener('input',()=>{qNet();save();markSet()});e.addEventListener('change',()=>{qNet();save();markSet()})});
 document.querySelectorAll('input[type=date]').forEach(e=>e.addEventListener('click',()=>{try{e.showPicker&&e.showPicker()}catch(x){}}));qNet();
-try{const k=localStorage.getItem('pc4tab');tab(['S','D','Q'].includes(k)?k:'S')}catch(e){tab('S')}
+try{const k=localStorage.getItem('pc4tab');tab(['S','D','Q','W'].includes(k)?k:'S')}catch(e){tab('S')}
 update();showB()}
 init();
 </script>
