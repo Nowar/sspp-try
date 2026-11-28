@@ -51,6 +51,7 @@ tr.live td{background:var(--live)}
 .sl{margin-top:14px}.sl b{font-size:16px}
 input[type=range]{width:100%;height:32px;margin:4px 0 0;padding:0;border:0;background:transparent;accent-color:var(--b)}
 .bad{color:var(--bad);font-weight:600}
+.wwt{font-size:13px;min-width:0}.wwt th,.wwt td{padding:7px 3px}
 .ch{position:relative;height:270px;overflow:hidden}
 .warn{background:#fff4d6;color:#6a4a00;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:12px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3a3016;color:#f2d98a}}
@@ -448,9 +449,9 @@ const AM={};R1.forEach(r=>AM[r.c]=r.amt);const cash2=cur['現金']-R1.reduce((s,
 const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',sg=v=>(v>=0?'+':'−')+fm(Math.abs(v));
 let h=`<div class="sum" style="font-size:14px;color:var(--tx)">目前總值 <b>${fm(T)}</b> − 提領 <b>${fm(W)}</b> ＝ 提領後 <b>${fm(T2)}</b></div>`;
 h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>交易後</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T)}</span></td><td>${fm(tg[c])}<br><span class="sum">${P(tg[c],T2)}</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T2)}</span></td></tr>`).join('')+'</table></div>';
-h+='<h2 style="margin-top:14px">買賣</h2><div class="tw"><table><tr><th>標的</th><th>價格</th><th>動作</th><th>金額</th></tr>'+R1.map(r=>{const u=UD(r.i),pr=(u?'US$ '+(r.px/LFX).toFixed(2):'NT$ '+r.px.toFixed(2))+`<br><span class="sum">${r.live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[r.t]?' '+DATA.asof[r.t].slice(5).replace('-','/'):'')}</span>`;
-const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買進':'賣出'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`;
-return `<tr><td>${r.t}<br><span class="sum">${r.c}</span></td><td>${pr}</td><td>${act2}</td><td>${r.n?ys(r.amt):'<span class="sum">原差 '+ys(d[r.c])+'</span>'}</td></tr>`}).join('')+'</table></div>';
+h+='<h2 style="margin-top:14px">買賣</h2><div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>交易後</th></tr>'+R1.map(r=>{const u=UD(r.i),pr=(u?'US$ '+(r.px/LFX).toFixed(2):'NT$ '+r.px.toFixed(2))+`<span class="sum"> ${r.live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[r.t]?' '+DATA.asof[r.t].slice(5).replace('-','/'):'')}</span>`;
+const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買':'賣'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`;
+return `<tr><td>${r.t} <span class="sum">${r.c}</span><br><span class="sum">${pr}</span></td><td>${act2}</td><td>${r.n?ys(r.amt):'<span class="sum">原差 '+ys(d[r.c])+'</span>'}</td><td>${P(af[r.c],T2)}</td></tr>`}).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(af['現金'],T2)}</td></tr>`+'</table></div>';
 const nt=[];
 if(sk.length)nt.push(sk.map(c=>`${c}（${TK[c]}）原本要${d[c]>=0?'買':'賣'} ${yn(Math.abs(d[c]))}`).join('、')+`，未達 ${WFR} 萬，這次不調整；`+(act.length?`差額 ${ys(sk.reduce((s,c)=>s+d[c],0))} 改由 ${act.join('、')} 依目標金額比例分攤。`:'全部項目都不調整，差額由現金支應。'));
 R1.forEach(r=>{if(r.n<0&&-r.n>r.hold)nt.push(`${r.t} 要賣 ${(-r.n).toLocaleString('en-US')} 股，但 A 區只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。`)});
