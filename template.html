@@ -163,7 +163,9 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 </section>
 <section id="tabW" style="display:none">
 <div class="card"><div class="row"><h2 style="margin:0">提領試算</h2><button id="ww_q" class="btn2">更新報價</button></div>
-<div class="sl" style="margin:4px 0 8px"><div class="row"><label>提領金額</label><b id="ww_amtv"></b></div><input type="range" id="ww_amt" min="50" max="100" step="1" value="50"></div>
+<div class="row"><label>提領頻率</label><select id="ww_per"><option value="3">每季</option><option value="6">每半年</option><option value="12" selected>每年</option></select></div>
+<div class="sl" style="margin:4px 0 8px"><div class="row"><label>提領金額<div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="50" max="100" step="1" value="50"></div>
+<div class="sum" id="ww_div" style="margin:-2px 0 8px"></div>
 <div class="row"><label>股票 %<div class="sum" id="ww_sth"></div></label><input type="number" id="ww_st" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="row"><label>債券 %<div class="sum" id="ww_bdh"></div></label><input type="number" id="ww_bd" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="row"><label>黃金 %<div class="sum" id="ww_gdh"></div></label><input type="number" id="ww_gd" min="0" max="100" step="any" inputmode="decimal"></div>
@@ -250,7 +252,7 @@ const yuan=x=>Math.round(x).toLocaleString('en-US')+' 元';
 function dvLoad(){try{DV=JSON.parse(localStorage.getItem('pc4div')||'[]')}catch(e){DV=[]}}
 function dvMsg(t){const e=$('dvmsg');e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',5000)}
 function dvSave(){try{localStorage.setItem('pc4div',JSON.stringify(DV))}catch(e){}}
-function dvRender(){DV.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);  // 新到舊
+function dvRender(){if(typeof CURTAB!='undefined'&&CURTAB=='W')setTimeout(wwRender,0);DV.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);  // 新到舊
 const np=Math.max(1,Math.ceil(DV.length/DVPS));DVP=Math.min(Math.max(DVP,0),np-1);
 $('dvl').innerHTML=DV.length?'<tr><th>日期</th><th>標的</th><th>金額</th><th></th></tr>'+DV.slice(DVP*DVPS,DVP*DVPS+DVPS).map((r,j)=>`<tr><td>${r.d}</td><td>${r.t||'其他'}</td><td>${yuan(r.a)}</td><td><button class="del" data-i="${DVP*DVPS+j}">刪除</button></td></tr>`).join(''):'<tr><td class="note">尚無紀錄</td></tr>';
 $('dvpg').innerHTML=np>1?`<button id="dvprev" ${DVP==0?'disabled':''}>◀ 較新</button><span>${DVP+1} / ${np}</span><button id="dvnext" ${DVP>=np-1?'disabled':''}>較舊 ▶</button>`:'';
@@ -434,7 +436,10 @@ const raw=C.map(c=>$(ID[c]).value.trim()),bl=raw.map((v,j)=>v===''?j:-1).filter(
 let warn='';const r1=x=>+x.toFixed(2);
 if(bl.length==1){p[bl[0]]=100-sv;$(ID[C[bl[0]]]).placeholder=r1(100-sv)+'（自動）';if(100-sv<-1e-9)warn=`其他三格加總 ${r1(sv)}%，已超過 100%`}
 else if(Math.abs(sv-100)>1e-9)warn=`四格加總 ${r1(sv)}%，不等於 100%`+(bl.length>1?'（可以留一格空白自動補）':'');
-const W=+$('ww_amt').value||0;$('ww_amtv').textContent=W+' 萬';
+const W=+$('ww_amt').value||0,PM=+$('ww_per').value||12,PN={3:'季',6:'半年',12:'年'},PK=12/PM;$('ww_amtv').innerHTML=W+' 萬'+(T>0?`<span style="color:var(--b)">｜年化 ${(W*PK/T*100).toFixed(1)}%</span>`:'');
+$('ww_rate').textContent=T>0?`每${PN[PM]} ${W} 萬`+(PK>1?` × ${PK}`:'')+` ÷ 總值 ${fm(T)}`:'';
+{const t=new Date(),p2=x=>String(x).padStart(2,'0'),iso=x=>`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`,td=iso(t),sum=m=>{const s0=iso(new Date(t.getFullYear(),t.getMonth()-m,t.getDate()));return DV.filter(r=>r.d>s0&&r.d<=td).reduce((s,r)=>s+r.a,0)},n0=x=>Math.round(x).toLocaleString('en-US');
+$('ww_div').innerHTML='過去除息合計：'+[3,6,12].map(m=>{const v=sum(m),x=`${{3:'近一季',6:'近半年',12:'近一年'}[m]} ${n0(v)} 元`;return m==PM?`<b style="color:var(--tx)">${x}</b>`+(W>0?`（佔這次提領 ${(v/(W*1e4)*100).toFixed(1)}%）`:''):x}).join('｜')}
 if(!warn&&!(T>0))warn='A 區沒有填持有股數';
 if(!warn&&W>T)warn=`提領 ${fm(W)} 超過目前總值 ${fm(T)}`;
 m.textContent=warn;m.style.display=warn?'':'none';$('ww_card').style.display=warn?'none':'';if(warn){o.innerHTML='';return}
