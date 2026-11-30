@@ -176,7 +176,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="card" id="ww_card" style="display:none"><div id="ww_out"></div>
 <div class="note">目前持有依類別加總（股票含 0050、2454、00646 等全部股票部位）。提領後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT、黃金用 GLDM 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然夠提領。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
 </section>
-<div class="sub" id="src"></div>
+<input type="hidden" id="u0050f" value="1"><div class="sub" id="src"></div>
 </main>
 <div id="print"></div>
 <script>
@@ -186,7 +186,7 @@ const UD=k=>N[k]!=='CASH'&&!/^\d/.test(N[k]);  // 美元計價＝代號不是數
 // 年齡以月計：AGM()＝今天的年齡（月數）；AGS(m)＝「幾歲幾個月」
 const AGM=()=>{const v=($('bym')&&$('bym').value)||'',m=v.match(/^(\d{4})-(\d{2})/),t=new Date();return m?Math.max(0,t.getFullYear()*12+t.getMonth()-(+m[1]*12+(+m[2]-1))):38*12};
 const AGS=m=>`${Math.floor(m/12)} 歲${m%12?` ${m%12} 個月`:''}`;
-const UN=i=>N[i]=='CASH'?'萬':N[i]=='USDCASH'?'美元':N[i]=='0050F'?'萬':'股';
+const UN=i=>N[i]=='CASH'?'萬':N[i]=='USDCASH'?'美元':N[i]=='0050F'?'元':'股';
 const ISC=t=>t=='CASH'||t=='USDCASH',SN=i=>N[i]=='CASH'?'台幣現金':N[i]=='USDCASH'?'美元現金':N[i]=='0050F'?'卓越50連結基金':N[i];  // 現金：台幣每單位 1 元、美元每單位 1 美元（乘匯率），報酬 0
 let R=[],DT=[],charts={},D0='',RAW=[],PX=[];
 const $=id=>document.getElementById(id);
@@ -419,7 +419,7 @@ L.forEach(i=>{const t=N[i],q=Q[ysym(t)],sh=NUM('sh_'+t)||0,usd=UD(i);
 if(!q||q.error||q.price==null||(usd&&!okfx)){h+=`<tr><td>${t}</td><td colspan="4" class="note">${q&&q.error||'無資料'}</td></tr>`;return}
 const c=q.price-q.prev,v=sh*q.price*(usd?fx.price:1)/1e4,vp=sh*q.prev*(usd?fx.prev:1)/1e4,dv=v-vp;tv+=v;tp+=vp;if(sh&&qOpen(q)){lv+=v;lp+=vp;ln++}
 h+=`<tr class="${qOpen(q)?'live':''}"><td>${t}</td><td>${q.price.toFixed(2)}<br><span class="sum">${usd?'US$':'NT$'}</span>${qExt(q)}</td><td class="${cl(c)}">${chg(c,q.prev?c/q.prev:0)}</td><td>${sh?fm(v)+`<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span>`:'<span class="sum">未持有</span>'}</td><td class="sum">${qTime(q)}</td></tr>`});
-{const f=NUM('sh_0050F');if(f>0){tv+=f;tp+=f;h+=`<tr><td>卓越50連結基金</td><td class="sum">NT$</td><td></td><td>${fm(f)}</td><td class="sum">現值</td></tr>`}}
+{const f=NUM('sh_0050F')/1e4;if(f>0){tv+=f;tp+=f;h+=`<tr><td>卓越50連結基金</td><td class="sum">NT$</td><td></td><td>${fm(f)}</td><td class="sum">現值</td></tr>`}}
 {const c=NUM('sh_CASH'),u=NUM('sh_USDCASH'),uv=okfx?u*fx.price/1e4:0,up=okfx?u*fx.prev/1e4:0;if(c>0){tv+=c;tp+=c;h+=`<tr><td>台幣現金</td><td class="sum">NT$</td><td></td><td>${fm(c)}</td><td></td></tr>`}
 if(u>0&&okfx){tv+=uv;tp+=up;const dv=uv-up;h+=`<tr><td>美元現金</td><td>${u.toLocaleString('en-US')}<br><span class="sum">US$</span></td><td></td><td>${fm(uv)}<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span></td><td class="sum">匯率</td></tr>`}}
 if(okfx){const c=fx.price-fx.prev;h+=`<tr class="${qOpen(fx)?'live':''}"><td>USD/TWD</td><td>${fx.price.toFixed(3)}</td><td class="${cl(c)}">${chg(c,c/fx.prev)}</td><td class="sum">匯率</td><td class="sum">${qTime(fx)}</td></tr>`}
@@ -478,16 +478,16 @@ h+=`<div class="note" style="color:var(--tx);white-space:pre-line">${nt.join('\n
 // ---------- 輸出 PDF（列印成 PDF 的快照：第 1 頁現況、第 2 頁起股利）----------
 let QQ=null,QQT=null,LFX=1;
 // A/B 區用的單價：有即時報價就用即時價與即時匯率，否則用建置時的收盤價
-function livePX(){const r=RAW[RAW.length-1],f=QQ&&QQ['TWD=X'],fx=f&&!f.error&&f.price?f.price:r[N.length+1];LFX=fx;PX=N.map((n,k)=>{if(n=='0050F'||n=='CASH')return 1e4;const q=QQ&&!ISC(n)&&QQ[ysym(n)],px=q&&!q.error&&q.price!=null?q.price:r[k+1];return px*(UD(k)?fx:1)});return PX.join()}
+function livePX(){const r=RAW[RAW.length-1],f=QQ&&QQ['TWD=X'],fx=f&&!f.error&&f.price?f.price:r[N.length+1];LFX=fx;PX=N.map((n,k)=>{if(n=='0050F')return 1;if(n=='CASH')return 1e4;const q=QQ&&!ISC(n)&&QQ[ysym(n)],px=q&&!q.error&&q.price!=null?q.price:r[k+1];return px*(UD(k)?fx:1)});return PX.join()}
 function exportPDF(){const t=new Date(),p=x=>String(x).padStart(2,'0'),ts=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
 const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].price,fx=live?QQ['TWD=X'].price:r[N.length+1],n0=x=>Math.round(x).toLocaleString('en-US');
-const rows=[];let tot=0;N.forEach((n,i)=>{const sh=NUM('sh_'+n)||0;if(!sh)return;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='0050F'||n=='CASH'?1e4:ISC(n)?1:q&&!q.error&&q.price!=null?q.price:r[i+1],v=sh*px*(UD(i)?fx:1)/1e4;tot+=v;rows.push({n,nm:NM[i],sh,px,usd:UD(i),v})});
+const rows=[];let tot=0;N.forEach((n,i)=>{const sh=NUM('sh_'+n)||0;if(!sh)return;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:q&&!q.error&&q.price!=null?q.price:r[i+1],v=sh*px*(UD(i)?fx:1)/1e4;tot+=v;rows.push({n,nm:NM[i],sh,px,usd:UD(i),v})});
 const src=live?`即時報價（${p(QQT.getHours())}:${p(QQT.getMinutes())} 取得）`:`最近收盤價（資料日 ${DATA&&DATA.asof?Object.values(DATA.asof).sort().pop():r[0]}）`;
 const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;
 const cls={};rows.forEach(o=>{const c=TWS.has(o.n)?'單一市場股票':CLS(o.n);cls[c]=(cls[c]||0)+o.v});
 let h=`<h1>投資組合快照</h1><div class="meta">產生時間 ${ts}｜價格來源：${src}｜美元匯率 ${fx.toFixed(3)}</div>
 <h2>現況</h2><div class="kv"><span>總市值 <b>${fm(tot)}</b></span>`+(L.length?`<span>負債 <b>${fm(debt)}</b></span><span>淨值 <b>${fm(tot-debt)}</b></span>`:'')+`</div>
-<table><tr><th>標的</th><th>股數</th><th>價格</th><th>台幣市值</th><th>佔比</th></tr>`+rows.map(o=>`<tr><td>${o.nm}</td><td>${o.n=='CASH'?n0(o.sh*1e4)+' 元':o.n=='USDCASH'?o.sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):n0(o.sh)}</td><td>${ISC(o.n)||o.n=='0050F'?'—':(o.usd?'US$ ':'NT$ ')+o.px.toFixed(2)}</td><td>${fm(o.v)}</td><td>${tot?(o.v/tot*100).toFixed(1):0}%</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td></td><td>${fm(tot)}</td><td>100%</td></tr></table>
+<table><tr><th>標的</th><th>股數</th><th>價格</th><th>台幣市值</th><th>佔比</th></tr>`+rows.map(o=>`<tr><td>${o.nm}</td><td>${o.n=='CASH'?n0(o.sh*1e4)+' 元':o.n=='USDCASH'?o.sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):o.n=='0050F'?n0(o.sh)+' 元':n0(o.sh)}</td><td>${ISC(o.n)||o.n=='0050F'?'—':(o.usd?'US$ ':'NT$ ')+o.px.toFixed(2)}</td><td>${fm(o.v)}</td><td>${tot?(o.v/tot*100).toFixed(1):0}%</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td></td><td>${fm(tot)}</td><td>100%</td></tr></table>
 <h2>資產類別</h2><table><tr><th>類別</th><th>台幣市值</th><th>佔比</th></tr>`+['股票','單一市場股票','債券','黃金','現金'].filter(c=>cls[c]).map(c=>`<tr><td>${c}</td><td>${fm(cls[c])}</td><td>${(cls[c]/tot*100).toFixed(1)}%</td></tr>`).join('')+`</table>`;
 if(L.length)h+=`<h2>負債</h2><table><tr><th>項目</th><th>期數</th><th>本金餘額</th><th>每月應繳</th></tr>`+L.map(o=>`<tr><td>${o.nm}${o.x.grace?'（寬限期）':''}</td><td>${o.x.rc?'循環':o.x.k+'/'+o.x.n}</td><td>${fm(o.x.b/1e4)}</td><td>${n0(o.x.pay)} 元</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td>${fm(debt)}</td><td></td></tr></table><div class="note">負債以本息平均攤還、固定利率估算；理財型房貸以動用餘額計，只計利息。</div>`;
 // ---- 第 2 頁：配置（只記錄目前的 A，不含 B 試算）與變化走勢 ----
@@ -529,12 +529,12 @@ setTimeout(()=>window.print(),100)}
 const TXD0='2026-10-25';  // D1 的日期；今天是第幾天＝今天 − 這天 + 1
 async function genText(){$('txbtn').textContent='取得報價中…';try{await qLoad()}catch(e){}$('txbtn').textContent='產生文字';
 const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].price,fx=live?QQ['TWD=X'].price:r[N.length+1];
-const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='0050F'||n=='CASH'?1e4:ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
+const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
 const tot=v.reduce((a,b)=>a+b,0),c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=v[i]});const tw=N.reduce((s,n,i)=>s+(TWS.has(n)?v[i]:0),0);
 const t=new Date(),p=x=>String(x).padStart(2,'0'),day=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(TXD0+'T00:00'))/864e5)+1;
 const pc=k=>tot?(c[k]/tot*100).toFixed(1):'0.0',ks=c['現金']>0?['現金','黃金','債券','股票']:['黃金','債券','股票'];
 const debt=allLoans().reduce((s,o)=>s+o.x.b,0),L=[`【D${day}】${t.getFullYear()}.${p(t.getMonth()+1)}.${p(t.getDate())} 匯 ${fx.toFixed(2)}`,`總 ${Math.round(tot/1e4)} 淨 ${Math.round((tot-debt)/1e4)}`,`${ks.map(pc).join(' : ')} (台 ${c['股票']?(tw/c['股票']*100).toFixed(1):'0.0'}%)`];
-N.forEach((n,i)=>{const sh=NUM('sh_'+n);if(sh)L.push(n=='CASH'?`台幣現金 x ${Math.round(sh*1e4).toLocaleString('en-US')} 元`:n=='USDCASH'?`美元現金 x ${sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`${ISC(n)||n=='0050F'?SN(i):n} x ${sh.toLocaleString('en-US')}${n=='0050F'?' 萬':''}`)});
+N.forEach((n,i)=>{const sh=NUM('sh_'+n);if(sh)L.push(n=='CASH'?`台幣現金 x ${Math.round(sh*1e4).toLocaleString('en-US')} 元`:n=='USDCASH'?`美元現金 x ${sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`${ISC(n)||n=='0050F'?SN(i):n} x ${sh.toLocaleString('en-US')}${n=='0050F'?' 元':''}`)});
 $('txout').value=L.join('\n');$('txout').style.display='';$('txcp').style.display=''}
 async function copyText(){const b=$('txcp');try{await navigator.clipboard.writeText($('txout').value)}catch(e){$('txout').select();try{document.execCommand('copy')}catch(x){}}b.textContent='已複製';setTimeout(()=>b.textContent='複製',1500)}
 // ---------- 日變化：每日總值／淨值紀錄 ----------
@@ -544,7 +544,7 @@ function snLoad(){try{SNL=JSON.parse(localStorage.getItem('pc4snp')||'[]')}catch
 function snSave(){try{localStorage.setItem('pc4snp',JSON.stringify(SNL))}catch(e){}}
 function snMsg(t){const e=$('snmsg');e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',6000)}
 function curVals(){const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].price,fx=live?QQ['TWD=X'].price:r[N.length+1];
-const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='0050F'||n=='CASH'?1e4:ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
+const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
 const tot=v.reduce((a,b)=>a+b,0),debt=allLoans().reduce((s,o)=>s+o.x.b,0);return{tot,debt,net:tot-debt,fx}}
 function snApply(fn,cm,msg){if(!VK){const o=new Set(SNL);fn(SNL);SNL.forEach(r=>{if(!o.has(r))r.u=1});snSave();snRender();if(msg)snMsg(msg);return}
 snMsg('加密上傳中…');vMutateKey('snp',fn,cm,l=>{SNL=l;snSave();snRender()}).then(()=>snMsg((msg?msg+'，':'')+'已同步')).catch(e=>snMsg('同步失敗：'+e.message))}
@@ -584,7 +584,9 @@ function perfRender(){const P=perfData(),w=$('pfw');if(!P){w.style.display='none
 mk('pfc',{type:'line',data:{labels:P.labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:P.pad(12)}},interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:7,maxRotation:0}},y:{grace:'5%',ticks:{precision:1,callback:v=>M?v.toFixed(1):v.toFixed(1)+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{title:it=>S[ix[it[0].dataIndex]].d,label:i=>`${i.dataset.label} ${F(i.parsed.y)}`}}}},plugins:[P.lab(12)]});}
 function save(){try{const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(!e.id.startsWith('dv'))o[e.id]=e.type=='checkbox'?(e.checked?'1':'0'):e.value});localStorage.setItem('pc4',JSON.stringify(o))}catch(e){}}
 const OLD=['GLDM','GOVT','VT','0050','00646','VXUS'];  // 舊版以位置編號存的欄位，轉成以代號存
-function restore(){try{const o=JSON.parse(localStorage.getItem('pc4')||'{}');if(!o.bym&&o.age){const t=new Date(),a=+o.age||38;o.bym=`${t.getFullYear()-a}-${String(t.getMonth()+1).padStart(2,'0')}`}for(const k in o){const m=k.match(/^(sh|wb)(\d)$/),id=m?m[1]+'_'+OLD[+m[2]]:k;if(m&&(id in o))continue;const e=$(id);if(e){if(e.type=='checkbox')e.checked=o[k]=='1';else e.value=o[k]}}}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem('pc4')||'{}');
+// 卓越50連結基金單位由萬改成元：沒有標記 u0050f 的舊資料乘 1 萬
+if(o.u0050f!='1'){const v=+String(o.sh_0050F||'').replace(/[^\d.-]/g,'');if(v>0)o.sh_0050F=String(Math.round(v*1e4));o.u0050f='1'}if(!o.bym&&o.age){const t=new Date(),a=+o.age||38;o.bym=`${t.getFullYear()-a}-${String(t.getMonth()+1).padStart(2,'0')}`}for(const k in o){const m=k.match(/^(sh|wb)(\d)$/),id=m?m[1]+'_'+OLD[+m[2]]:k;if(m&&(id in o))continue;const e=$(id);if(e){if(e.type=='checkbox')e.checked=o[k]=='1';else e.value=o[k]}}}catch(e){}}
 
 function init(){
 if(DATA){NM=DATA.names;N=NM.map(x=>x.split(' ')[0]);DY=DATA.divVT||null;setRows(DATA.rows);$('src').textContent=`資料來源：${DATA.source}；${DATA.proxyNote?DATA.proxyNote+'；':''}更新日 ${DATA.updated}；各標的最新價日期：${Object.entries(DATA.asof||{}).map(([k,v])=>k+' '+v).join('、')}。美元資產以當月底 USD/TWD 換算成台幣。`}
