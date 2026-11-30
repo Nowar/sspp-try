@@ -164,7 +164,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <section id="tabW" style="display:none">
 <div class="card"><div class="row"><h2 style="margin:0">提領試算</h2><button id="ww_q" class="btn2">更新報價</button></div>
 <div class="row"><label>提領頻率</label><select id="ww_per"><option value="3">每季</option><option value="6">每半年</option><option value="12" selected>每年</option></select></div>
-<div class="sl" style="margin:4px 0 8px"><div class="row"><label>提領金額<div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="20" max="100" step="1" value="50"></div>
+<div class="sl" style="margin:4px 0 8px"><div class="row"><label>提領金額<div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="0" max="100" step="2" value="50"></div>
 <div class="sum" id="ww_div" style="margin:-2px 0 8px"></div>
 <div class="row"><label>股票 %<div class="sum" id="ww_sth"></div></label><input type="number" id="ww_st" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="row"><label>債券 %<div class="sum" id="ww_bdh"></div></label><input type="number" id="ww_bd" min="0" max="100" step="any" inputmode="decimal"></div>
@@ -238,7 +238,7 @@ function vis(){const h=!$('hidez').checked;N.forEach(n=>{const held=NUM('sh_'+n)
 function showB(){wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),tot=a.reduce((x,y)=>x+y,0),w=wB();
 const SHM=$('bmode').value=='sh';$('wb').style.display=SHM?'none':'';$('wdl').style.display=SHM?'':'none';
 if(SHM)N.forEach((n,i)=>{const s0=NUM('sh_'+n)||0,dl=DL(n),ns=s0+dl;$('dm'+i).textContent=s0||dl?`調整後 ${Math.max(0,ns).toLocaleString('en-US')} ${UN(i)} ≈ ${fm(BV[i])}（${(w[i]*100).toFixed(1)}%）`+(ns<0?'｜賣出超過持有':''):''});
-else N.forEach((_,i)=>{const v=w[i]*tot,d=v-a[i],sh=Math.round(d*1e4/PX[i]);$('bm'+i).textContent=`≈ ${fm(v)}（${d>=0?'+':''}${fm(d)}，約 ${sh>=0?'+':''}${sh.toLocaleString('en-US')} ${UN(i)}）`+(tot>0&&Math.abs(a[i]/tot-w[i])<=Math.min(.05,.25*w[i])+1e-12&&(a[i]>0||w[i]>0)?'｜未達 5/25 門檻':'')});
+else N.forEach((_,i)=>{const v=w[i]*tot,d=v-a[i],sh=Math.round(d*1e4/PX[i]);const y=Math.round(d*1e4),ys=(y>=0?'+':'−')+Math.abs(y).toLocaleString('en-US')+' 元';$('bm'+i).textContent=`≈ ${fm(v)}（`+(ISC(N[i])&&N[i]!='USDCASH'||N[i]=='0050F'?ys:`${sh>=0?'+':'−'}${Math.abs(sh).toLocaleString('en-US')} ${UN(i)}，${ys}`)+'）'});
 if(!SHM)$('sb').textContent+='｜總額 '+fm(tot);
 {const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});$('bcls').innerHTML=`現金：黃金：債券：股票 ＝ <b>${['現金','黃金','債券','股票'].map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>單一市場曝險佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}
 drawAlloc(a,tot,w);if(CURTAB=='W')wwRender()}
@@ -345,9 +345,9 @@ ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((b,j)=>{if(Mat
 const DB=allLoans().map((o,k)=>({label:o.nm,data:[0,0,o.x.b/1e4],backgroundColor:['#7b241c','#a93226','#cd6155'][k%3],borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)',_debt:1})).filter(x=>x.data[2]>1e-9),dbt=DB.reduce((s,x)=>s+x.data[2],0);
 mk('cv1',{type:'bar',data:{labels:dbt?['A','B','負債']:['A','B'],datasets:[...[...N.keys()].sort((x,y)=>OI(x)-OI(y)).map(i=>({label:SN(i),data:[wa[i]*tot,BV?BV[i]:wb[i]*tot,0],backgroundColor:COL(i),borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)',_i:i})).filter(x=>x.data[0]>1e-9||x.data[1]>1e-9),...DB]},
 options:{...small,indexAxis:'y',scales:{x:{stacked:true,max:Math.max(tot,BV?BV.reduce((x,y)=>x+y,0):0,dbt),ticks:{callback:v=>Math.round(v)}},y:{stacked:true,ticks:{autoSkip:false,font:{size:13,weight:'bold'}}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:i=>i.dataset._debt?`${i.dataset.label} ${fm(i.parsed.x)}（佔負債 ${(i.parsed.x/dbt*100).toFixed(1)}%，為 A 總值的 ${(i.parsed.x/tot*100).toFixed(1)}%）`:`${i.dataset.label} ${fm(i.dataset._lab?i.dataset._lab[i.dataIndex]:i.parsed.x)}（${((i.dataIndex?wb:wa)[i.dataset._i]*100).toFixed(1)}%）`}}}},plugins:[seg]});
-const SH=$('bmode').value=='sh',dd=SH?N.map((n,i)=>DL(n)*PX[i]/1e4):d,thr=i=>Math.min(.05,.25*wb[i]),need=i=>SH?Math.abs(dd[i])>1e-9:Math.abs(wa[i]-wb[i])>thr(i)+1e-12,ix=N.map((_,i)=>i).filter(need).sort((x,y)=>OI(x)-OI(y)),skip=SH?[]:N.map((_,i)=>i).filter(i=>!need(i)&&(a[i]>1e-9||wb[i]>1e-9));
-$('cv2r').textContent=SH?'依你填的股數加減':'依 5/25 法則：與目標比例差超過 5 個百分點，或超過目標比例的 25%（取較小者）才列出';
-$('cv2n').textContent=(ix.length?'':SH?'沒有填任何股數加減。':'全部標的都在門檻內，這次不需要再平衡。')+(skip.length?'未達門檻、不需調整：'+skip.map(i=>`${SN(i)}（差 ${(Math.abs(wa[i]-wb[i])*100).toFixed(1)}，門檻 ${(thr(i)*100).toFixed(1)} 個百分點）`).join('、'):'');
+const SH=$('bmode').value=='sh',dd=SH?N.map((n,i)=>DL(n)*PX[i]/1e4):d,need=i=>SH?Math.abs(dd[i])>1e-9:(ISC(N[i])||N[i]=='0050F'?Math.abs(d[i])*1e4>=1:Math.round(d[i]*1e4/PX[i])!=0),ix=N.map((_,i)=>i).filter(need).sort((x,y)=>OI(x)-OI(y));
+$('cv2r').textContent=SH?'依你填的股數加減':'依目標比例算出的買賣金額（換算後不到 1 股的不列）';
+$('cv2n').textContent=ix.length?'':SH?'沒有填任何股數加減。':'目前持有已經等於目標比例，不需要買賣。';
 $('cv2w').style.display=ix.length?'':'none';$('cv2w').style.height=(ix.length*28+40)+'px';if(!ix.length&&charts.cv2){charts.cv2.destroy();delete charts.cv2}
 if(ix.length)mk('cv2',{type:'bar',data:{labels:ix.map(i=>SN(i)),datasets:[{data:ix.map(i=>dd[i]),backgroundColor:ix.map(i=>COL(i)),borderWidth:0}]},
 options:{...small,indexAxis:'y',scales:{x:{ticks:{callback:v=>v}},y:{ticks:{font:{size:12}}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.parsed.x>=0?'買進':'賣出'} ${fm(Math.abs(i.parsed.x))}，約 ${Math.round(Math.abs(i.parsed.x)*1e4/PX[ix[i.dataIndex]]).toLocaleString('en-US')} ${UN(ix[i.dataIndex])}`}}}}});
