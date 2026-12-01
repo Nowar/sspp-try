@@ -218,17 +218,19 @@ if(v>=0&&wht)x[v]-=wht*(DY?DY[i]||0:.02/12)*rows[i][N.length+1]/rows[i-1][N.leng
 
 // 千分位：數字欄位改成文字欄位，輸入時自動加逗號並保持游標位置；讀值時去掉逗號
 const NUM=id=>{const e=$(id);return e?+String(e.value).replace(/[^\d.-]/g,'')||0:0};
-function fmtNum(e){const v=String(e.value),pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/\D/g,'').length,dg=v.replace(/\D/g,'').replace(/^0+(?=\d)/,''),f=dg?Number(dg).toLocaleString('en-US'):'';
+function fmtNum(e){const v=String(e.value),pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/\D/g,'').length,dg=v.replace(/\D/g,'').replace(/^0+(?=\d)/,''),ng=e.classList.contains('sg')&&/^\s*[-−]/.test(v),f=(ng?'-':'')+(dg?Number(dg).toLocaleString('en-US'):'');
 if(f===v)return;e.value=f;let k=0,p=0;while(p<f.length&&k<before){if(/\d/.test(f[p]))k++;p++}try{e.setSelectionRange(p,p)}catch(x){}}
 function aAmt(){return N.map((_,i)=>(NUM('sh_'+N[i])||0)*PX[i]/1e4)}
 function wA(){const a=aAmt(),s=a.reduce((x,y)=>x+y,0);
 a.forEach((v,i)=>{const r=RAW[RAW.length-1];$('am'+i).textContent=N[i]=='CASH'?`合計 ${Math.round(NUM('sh_CASH')*1e4).toLocaleString('en-US')} 元`:N[i]=='0050F'?`≈ ${fm(v)}`:N[i]=='USDCASH'?`合計 US$ ${NUM('sh_USDCASH').toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} ≈ ${fm(v)}（匯率 ${LFX.toFixed(2)}）`:`≈ ${fm(v)}（每股 ${UD(i)?'US$ '+(PX[i]/LFX).toFixed(2):'NT$ '+PX[i].toFixed(2)}）`});
 $('sa').textContent='總淨值 '+fm(s)+'｜'+a.map((x,i)=>SN(i)+' '+(s?(x/s*100).toFixed(0):0)+'%').join('、');
 return{w:s?a.map(x=>x/s):N.map(()=>1/N.length),tot:s}}
-const DL=n=>{const v=NUM('dl_'+n)||0;return $('ds_'+n).value=='s'?-Math.abs(v):v};  // 買為正、賣為負
-let BV=null;
-function wB(){BV=null;if($('bmode').value=='sh'){const v=N.map((n,i)=>Math.max(0,(NUM('sh_'+n)||0)+DL(n))*PX[i]/1e4),s=v.reduce((a,b)=>a+b,0),ta=aAmt().reduce((x,y)=>x+y,0),cash=s-ta;
-$('sb').textContent=`調整後總額 ${fm(s)}｜`+(Math.abs(cash)<.005?'不需投入或取回現金':cash>0?`需投入約 ${fm(cash)}`:`可取回約 ${fm(-cash)}`);BV=v;return s?v.map(x=>x/s):N.map(()=>1/N.length)}
+const DL=n=>{const v=NUM('dl_'+n)||0;return n=='CASH'?v/1e4:v};  // 買為正、賣為負
+let BV=null,RAWB=null;
+function wB(){BV=null;if($('bmode').value=='sh'){const raw=N.map((n,i)=>((NUM('sh_'+n)||0)+DL(n))*PX[i]/1e4),v=raw.map((x,i)=>ISC(N[i])?0:Math.max(0,x)),cs=N.map((_,i)=>i).filter(i=>ISC(N[i])),PL=cs.reduce((a,i)=>a+raw[i],0),pos=cs.reduce((a,i)=>a+Math.max(0,raw[i]),0);
+// 現金池：台幣＋美元合計；有一邊是負的就用另一邊抵；合計為負代表要另外投入
+cs.forEach(i=>v[i]=PL<=0||pos<=0?0:Math.max(0,raw[i])*PL/pos);const s=v.reduce((a,b)=>a+b,0),ta=aAmt().reduce((x,y)=>x+y,0),cash=s-ta;
+RAWB=raw;$('sb').textContent=`調整後總額 ${fm(s)}｜現金池 ${PL<0?'−'+fm(-PL)+'（現金不夠）':fm(PL)}｜`+(Math.abs(cash)<.005?'不需投入或取回現金':cash>0?`需投入約 ${fm(cash)}`:`可取回約 ${fm(-cash)}`);BV=v;return s?v.map(x=>x/s):N.map(()=>1/N.length)}
 const w=N.map((_,i)=>+$('wb_'+N[i]).value||0),s=w.reduce((a,b)=>a+b,0);
 $('sb').textContent='合計 '+s.toFixed(0)+'%'+(Math.abs(s-100)>.01?'（自動正規化）':'');return s?w.map(x=>x/s):N.map(()=>1/N.length)}
 
@@ -237,10 +239,10 @@ function base(){const st=getComputedStyle(document.documentElement);Chart.defaul
 return{a:st.getPropertyValue('--a').trim()||'#4a6fa5',b:st.getPropertyValue('--b').trim()||'#e8833a'}}
 function update(){save()}
 // 「顯示未持有」關閉時：A 區隱藏沒持有的標的；B 區只在沒持有且沒填目標／加減時隱藏
-function vis(){const h=!$('hidez').checked;N.forEach(n=>{const held=NUM('sh_'+n)>0,used=(+$('wb_'+n).value||0)>0||NUM('dl_'+n)!==0;$('rsh_'+n).style.display=h&&!held?'none':'';$('rwb_'+n).style.display=$('rdl_'+n).style.display=h&&!held&&!used?'none':''})}
+function vis(){const h=!$('hidez').checked;N.forEach(n=>{const held=NUM('sh_'+n)!=0,used=(+$('wb_'+n).value||0)>0||NUM('dl_'+n)!==0;$('rsh_'+n).style.display=h&&!held?'none':'';$('rwb_'+n).style.display=$('rdl_'+n).style.display=h&&!held&&!used?'none':''})}
 function showB(){wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),tot=a.reduce((x,y)=>x+y,0),w=wB();
 const SHM=$('bmode').value=='sh';$('wb').style.display=SHM?'none':'';$('wdl').style.display=SHM?'':'none';
-if(SHM)N.forEach((n,i)=>{const s0=NUM('sh_'+n)||0,dl=DL(n),ns=s0+dl;$('dm'+i).textContent=s0||dl?`調整後 ${Math.max(0,ns).toLocaleString('en-US')} ${UN(i)} ≈ ${fm(BV[i])}（${(w[i]*100).toFixed(1)}%）`+(ns<0?'｜賣出超過持有':''):''});
+if(SHM)N.forEach((n,i)=>{const s0=NUM('sh_'+n)||0,dl=DL(n),ns=s0+dl;if(ISC(n)){$('dm'+i).textContent=s0||dl?`調整後 ${n=='CASH'?(ns<0?'−':'')+Math.abs(Math.round(ns*1e4)).toLocaleString('en-US')+' 元':(ns<0?'−':'')+'US$ '+Math.abs(ns).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}（併入現金池）`:'';return}$('dm'+i).textContent=s0||dl?`調整後 ${Math.max(0,ns).toLocaleString('en-US')} ${UN(i)} ≈ ${fm(BV[i])}（${(w[i]*100).toFixed(1)}%）`+(ns<0?'｜賣出超過持有':''):''});
 else N.forEach((_,i)=>{const v=w[i]*tot,d=v-a[i],sh=Math.round(d*1e4/PX[i]);const y=Math.round(d*1e4),ys=(y>=0?'+':'−')+Math.abs(y).toLocaleString('en-US')+' 元';$('bm'+i).textContent=`≈ ${fm(v)}（`+(ISC(N[i])&&N[i]!='USDCASH'||N[i]=='0050F'?ys:`${sh>=0?'+':'−'}${Math.abs(sh).toLocaleString('en-US')} ${UN(i)}，${ys}`)+'）'});
 if(!SHM)$('sb').textContent+='｜總額 '+fm(tot);
 {const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});$('bcls').innerHTML=`現金：黃金：債券：股票 ＝ <b>${['現金','黃金','債券','股票'].map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>單一市場曝險佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}
@@ -422,8 +424,8 @@ if(!q||q.error||q.price==null||(usd&&!okfx)){h+=`<tr><td>${t}</td><td colspan="4
 const c=q.price-q.prev,v=sh*q.price*(usd?fx.price:1)/1e4,vp=sh*q.prev*(usd?fx.prev:1)/1e4,dv=v-vp;tv+=v;tp+=vp;if(sh&&qOpen(q)){lv+=v;lp+=vp;ln++}
 h+=`<tr class="${qOpen(q)?'live':''}"><td>${t}</td><td>${q.price.toFixed(2)}<br><span class="sum">${usd?'US$':'NT$'}</span>${qExt(q)}</td><td class="${cl(c)}">${chg(c,q.prev?c/q.prev:0)}</td><td>${sh?fm(v)+`<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span>`:'<span class="sum">未持有</span>'}</td><td class="sum">${qTime(q)}</td></tr>`});
 {const f=NUM('sh_0050F')/1e4;if(f>0){tv+=f;tp+=f;h+=`<tr><td>卓越50連結基金</td><td class="sum">NT$</td><td></td><td>${fm(f)}</td><td class="sum">現值</td></tr>`}}
-{const c=NUM('sh_CASH'),u=NUM('sh_USDCASH'),uv=okfx?u*fx.price/1e4:0,up=okfx?u*fx.prev/1e4:0;if(c>0){tv+=c;tp+=c;h+=`<tr><td>台幣現金</td><td class="sum">NT$</td><td></td><td>${fm(c)}</td><td></td></tr>`}
-if(u>0&&okfx){tv+=uv;tp+=up;const dv=uv-up;h+=`<tr><td>美元現金</td><td>${u.toLocaleString('en-US')}<br><span class="sum">US$</span></td><td></td><td>${fm(uv)}<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span></td><td class="sum">匯率</td></tr>`}}
+{const c=NUM('sh_CASH'),u=NUM('sh_USDCASH'),uv=okfx?u*fx.price/1e4:0,up=okfx?u*fx.prev/1e4:0;if(c){tv+=c;tp+=c;h+=`<tr><td>台幣現金</td><td class="sum">NT$</td><td></td><td>${fm(c)}</td><td></td></tr>`}
+if(u&&okfx){tv+=uv;tp+=up;const dv=uv-up;h+=`<tr><td>美元現金</td><td>${u.toLocaleString('en-US')}<br><span class="sum">US$</span></td><td></td><td>${fm(uv)}<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span></td><td class="sum">匯率</td></tr>`}}
 if(okfx){const c=fx.price-fx.prev;h+=`<tr class="${qOpen(fx)?'live':''}"><td>USD/TWD</td><td>${fx.price.toFixed(3)}</td><td class="${cl(c)}">${chg(c,c/fx.prev)}</td><td class="sum">匯率</td><td class="sum">${qTime(fx)}</td></tr>`}
 $('qt').innerHTML=h;QTV=tv;qNet();const d=lv-lp;
 $('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b class="${cl(d)}">${d>=0?'+':''}${d.toFixed(1)} 萬（${d>=0?'+':''}${(lp?d/lp*100:0).toFixed(2)}%）</b><span class="sum">（${ln} 檔盤中）</span>`:'<span class="sum">目前持有的標的都不在盤中</span>'):'A 區沒有填持有股數，只顯示報價';
@@ -431,12 +433,12 @@ const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新�
 catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
 // ---------- 現金分帳戶：台幣（元，整數）與美元（小數兩位）分開填，加總寫回 sh_CASH（萬）與 sh_USDCASH（美元） ----------
 const CSB=[['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_dawho','大戶'],['cs_ctbc','中信'],['cs_cathay','國泰']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
-function fmtDec(e){const v=String(e.value);let t=v.replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'').slice(0,2);let[a,b]=t.split('.');a=a.replace(/^0+(?=\d)/,'');const f=(a?Number(a).toLocaleString('en-US'):(b!=null?'0':''))+(b!=null?'.'+b:'');if(f!==v){const pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/[^\d.]/g,'').length;e.value=f;let n=0,p=0;while(p<f.length&&n<before){if(/[\d.]/.test(f[p]))n++;p++}try{e.setSelectionRange(p,p)}catch(x){}}}
+function fmtDec(e){const v=String(e.value),ng=e.classList.contains('sg')&&/^\s*[-−]/.test(v);let t=v.replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'').slice(0,2);let[a,b]=t.split('.');a=a.replace(/^0+(?=\d)/,'');const f=(ng?'-':'')+(a?Number(a).toLocaleString('en-US'):(b!=null?'0':''))+(b!=null?'.'+b:'');if(f!==v){const pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/[^\d.]/g,'').length;e.value=f;let n=0,p=0;while(p<f.length&&n<before){if(/[\d.]/.test(f[p]))n++;p++}try{e.setSelectionRange(p,p)}catch(x){}}}
 function cashAgg(mig){const val=id=>$(id)?$(id).value.trim():'',two=(L,h,mult,dec)=>{const e=$(h);if(!e)return;const any=L.some(([id])=>val(id)!=='');
 if(!any&&mig){const o=NUM(h);if(o>0){const f=$(L[0][0]);f.value=dec?(Math.round(o*mult*100)/100).toString():String(Math.round(o*mult));dec?fmtDec(f):fmtNum(f)}else return}
 const t=L.reduce((s,[id])=>s+NUM(id),0);e.value=String(+(t/mult).toFixed(8))};
 two(CSB,'sh_CASH',1e4,0);two(USB,'sh_USDCASH',1,1)}
-function cashUI(){const b=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>${nm}<input type="text" class="numb${dec?' dec':''}" id="${id}" inputmode="${dec?'decimal':'numeric'}" autocomplete="off" placeholder="${dec?'US$':'元'}"></div>`).join('')+'</div>';
+function cashUI(){const b=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>${nm}<input type="text" class="numb sg${dec?' dec':''}" id="${id}" autocomplete="off" placeholder="${dec?'US$':'元'}"></div>`).join('')+'</div>';
 [['CASH',CSB,0],['USDCASH',USB,1]].forEach(([t,L,dec])=>{const r=$('rsh_'+t);if(!r)return;const i=N.indexOf(t);r.outerHTML=`<div id="rsh_${t}"><div class="row"><label>${NM[i]}<div class="sum" id="am${i}"></div></label><input type="hidden" id="sh_${t}" value="0"></div>${b(L,dec)}</div>`})}
 function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1)}
 // ---------- 提領試算 ----------
@@ -610,6 +612,7 @@ mk('pfc',{type:'line',data:{labels:P.labels,datasets:ds},options:{responsive:tru
 function save(){try{const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(!e.id.startsWith('dv'))o[e.id]=e.type=='checkbox'?(e.checked?'1':'0'):e.value});localStorage.setItem('pc4',JSON.stringify(o))}catch(e){}}
 const OLD=['GLDM','GOVT','VT','0050','00646','VXUS'];  // 舊版以位置編號存的欄位，轉成以代號存
 function restore(){try{const o=JSON.parse(localStorage.getItem('pc4')||'{}');
+for(const k in o){const m=k.match(/^ds_(.+)$/);if(m){if(o[k]=='s'){const d='dl_'+m[1],v=String(o[d]||'').replace(/[^\d.]/g,'');if(+v)o[d]='-'+v}delete o[k]}}
 // 卓越50連結基金單位由萬改成元：沒有標記 u0050f 的舊資料乘 1 萬
 if(o.u0050f!='1'){const v=+String(o.sh_0050F||'').replace(/[^\d.-]/g,'');if(v>0)o.sh_0050F=String(Math.round(v*1e4));o.u0050f='1'}if(!o.bym&&o.age){const t=new Date(),a=+o.age||38;o.bym=`${t.getFullYear()-a}-${String(t.getMonth()+1).padStart(2,'0')}`}for(const k in o){const m=k.match(/^(sh|wb)(\d)$/),id=m?m[1]+'_'+OLD[+m[2]]:k;if(m&&(id in o))continue;const e=$(id);if(e){if(e.type=='checkbox')e.checked=o[k]=='1';else e.value=o[k]}}}catch(e){}}
 
@@ -619,7 +622,7 @@ else{setRows(demoRows());$('warn').style.display='block'}
 const wi=(p,d,u,ip,sub)=>{$(p).innerHTML=NM.map((n,i)=>`<div class="row" id="r${ip}_${N[i]}"><label>${n}<div class="sum" id="${sub}${i}"></div></label><span>${ip=='sh'?`<input type="text" class="numc" id="${ip}_${N[i]}" value="${d[i]}" inputmode="numeric" autocomplete="off">`:`<input type="number" id="${ip}_${N[i]}" value="${d[i]}" min="0" step="any" inputmode="decimal">`} ${(ISC(N[i])||N[i]=='0050F')&&ip=='sh'?UN(i):u}</span></div>`).join('')};
 livePX();
 const DF=(o,v)=>N.map(t=>t in o?o[t]:v);
-wi('wa',DF({GLDM:30,GOVT:500,VT:300,'0050':5000,'00646':2000,VXUS:200},0),'股','sh','am');wi('wb',DF({GLDM:15,GOVT:10,VT:40,'0050':20,'00646':10,VXUS:5},0),'%','wb','bm');$('wdl').innerHTML=NM.map((n,i)=>`<div class="row" id="rdl_${N[i]}"><label>${n}<div class="sum" id="dm${i}"></div></label><span><select id="ds_${N[i]}" style="font-size:13px;padding:6px 4px"><option value="b">買</option><option value="s">賣</option></select> <input type="text" class="numc" id="dl_${N[i]}" value="0" inputmode="numeric" autocomplete="off" style="width:80px"> ${UN(i)}</span></div>`).join('');
+wi('wa',DF({GLDM:30,GOVT:500,VT:300,'0050':5000,'00646':2000,VXUS:200},0),'股','sh','am');wi('wb',DF({GLDM:15,GOVT:10,VT:40,'0050':20,'00646':10,VXUS:5},0),'%','wb','bm');$('wdl').innerHTML=NM.map((n,i)=>`<div class="row" id="rdl_${N[i]}"><label>${n}<div class="sum" id="dm${i}"></div></label><span><input type="text" class="numc sg" id="dl_${N[i]}" value="0" autocomplete="off" placeholder="負數＝賣" style="width:96px"> ${N[i]=='CASH'?'元':UN(i)}</span></div>`).join('');
 cashUI();restore();cashBind();
 document.querySelectorAll('input.numc').forEach(e=>{fmtNum(e);e.addEventListener('input',()=>fmtNum(e))});
 document.querySelectorAll('input[type=number],input[type=range],input[type=month],input.numc,select').forEach(e=>!e.id.startsWith('dv')&&e.id!='qcol'&&e.addEventListener('input',()=>{showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)}));
