@@ -82,7 +82,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 </head>
 <body>
 <main>
-<div class="row" style="margin:8px 0 2px"><h1 style="margin:0">投資組合調整比較</h1><span style="display:flex;align-items:center;gap:6px"><label class="sw"><input type="checkbox" id="hidez" checked><span></span></label><span class="sum">顯示未持有</span><button id="pdfbtn" class="btn2" style="font-size:13px">輸出 PDF</button></span></div>
+<div class="row" style="margin:8px 0 2px"><h1 style="margin:0">投資組合調整比較</h1><span style="display:flex;align-items:center;gap:6px"><button id="pdfbtn" class="btn2" style="font-size:13px">輸出 PDF</button></span></div>
 <div id="warn" class="warn" style="display:none">目前是合成示範資料（非真實行情），僅供預覽版面。真實資料版請用 build_site.py 產生。</div>
 
 <details class="card" id="vcard"><summary>雲端同步 <span class="sum" id="vsum"></span> <span class="sum" id="vmsg" style="color:var(--b)"></span></summary>
@@ -95,24 +95,26 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <details><summary class="sum">更換 GitHub token（token 過期時用）</summary><div class="dvf" style="grid-template-columns:2fr 1fr;margin-top:6px"><input type="password" id="dvtok2" placeholder="新的 token"><button id="dvretok" class="btn2">更換</button></div></details></div>
 </details>
 <div class="card" id="pfw" style="display:none"><div class="row" style="justify-content:space-between"><span class="sum">績效比較（台幣計價、含息）</span><label class="sum"><input type="checkbox" id="pfx" onchange="perfRender()"> 倍數</label> <label class="sum"><input type="checkbox" id="pfo" onchange="perfRender()"> 原幣</label></div><div style="position:relative;height:336px;overflow:hidden"><canvas id="pfc"></canvas></div></div>
-<div class="card"><div class="row" style="justify-content:space-between"><span class="sum">目前配置（內環：類別；外環：標的）</span><label class="sum"><input type="checkbox" id="agb" checked onchange="window.drawPie&&drawPie()"> 含賭</label> <label class="sum"><input type="checkbox" id="agt" checked onchange="window.drawPie&&drawPie()"> 含台</label></div><div style="position:relative;height:340px;overflow:hidden"><canvas id="cvA"></canvas></div></div>
-<div class="card">
+<div class="card"><h2>目前配置</h2>
 <div class="grid">
-<details class="pa" id="adet2" open><summary style="font-weight:600;font-size:16px">A 調整前：目前持有（股數）<div class="sum" id="sa" style="font-weight:400;margin:4px 0 0 18px"></div></summary><div id="wa" style="margin-top:8px"></div>
+<div>
+<div style="position:relative;height:340px;overflow:hidden"><canvas id="cvA"></canvas></div>
+<div class="sum" style="margin-top:10px">資產與負債（萬）</div><div class="ch" id="cv1w" style="height:200px"><canvas id="cv1"></canvas></div>
+</div>
+<div>
+<div id="sa" style="font-size:15px"></div>
+<div id="bcls" style="margin-top:6px;font-size:13px"></div>
+<div class="sum" id="dbsum" style="margin-top:6px"></div>
+<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><div class="row" style="margin:0 0 2px"><b>現金池</b><span class="sum" id="cpool" style="text-align:right"></span></div><div id="wcash"></div></div>
+<details id="pdet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>待付款</summary><div style="margin-top:6px"><div class="row" style="margin:4px 0 0"><label>台幣現金</label></div><div class="cgrid" style="grid-template-columns:1fr 1fr"><div>Dawho（排除統計）<input type="text" class="numb" id="cs_dawho" inputmode="numeric" autocomplete="off" placeholder="元"></div></div></div></details>
+<details id="adet2" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有標的（股數）</summary><div id="wa" style="margin-top:8px"></div></details>
 <div style="margin-top:8px"><button id="txbtn" class="btn2">產生文字</button> <button id="txcp" class="btn2" style="display:none">複製</button>
-<textarea id="txout" readonly style="display:none;width:100%;margin-top:6px;font:13px/1.5 ui-monospace,Menlo,monospace;height:200px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea></div></details>
-<details class="pb" id="bdet"><summary style="font-weight:600;font-size:16px">B 調整後<div id="bcls" style="margin:4px 0 0 18px;font-size:13px;font-weight:400"></div><div class="sum" id="dbsum" style="font-weight:400;margin:2px 0 0 18px"></div></summary><div class="row" style="margin:8px 0 10px"><span class="sum">輸入方式</span><select id="bmode" style="font-size:13px;padding:5px 6px"><option value="pct">目標比例（%）</option><option value="sh">股數加減</option></select></div><div id="wb"></div><div id="wdl" style="display:none"></div><div class="sum" id="sb"></div><div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px">
-<div class="note">A 以最新收盤價與匯率換算成台幣；B 選「目標比例」時用 A 的總淨值重新配置，括號內是要買賣的金額與股數；選「股數加減」時每檔選買或賣，再填股數，實際要投入或取回的現金顯示在 B 下方。輸入只存在你這支手機的瀏覽器裡。</div>
-</div></details>
+<textarea id="txout" readonly style="display:none;width:100%;margin-top:6px;font:13px/1.5 ui-monospace,Menlo,monospace;height:200px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea></div>
+<div class="note">價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。輸入存在這支手機的瀏覽器，登入雲端時加密同步。</div>
 </div>
 </div>
-
-<details class="card" id="adet"><summary style="font-weight:600;font-size:16px">配置一覽</summary>
-<div class="sum" style="margin-top:8px">各標的金額（萬台幣，A 調整前／B 調整後；段內數字為萬；「股數加減」時 B 是調整後的實際金額，長度會跟著增減；有填負債時，第三條是目前的負債本金餘額，同一個刻度）</div><div class="ch" style="height:230px"><canvas id="cv1"></canvas></div>
-<div class="sum" style="margin-top:12px">這次調整要買賣的金額（萬台幣，右買左賣）</div><div class="sum" id="cv2r"></div><div class="ch" id="cv2w" style="height:260px"><canvas id="cv2"></canvas></div><div class="note" id="cv2n"></div>
-<div style="margin-top:12px"><div class="sum">資產類別</div><div class="ch" style="height:220px"><canvas id="cv3"></canvas></div></div>
-<div class="note">圓環：外圈是 B 調整後，內圈是 A 調整前。單一市場股票指 0050、卓越50連結基金、2454（集中在台灣）。</div></details>
-<div class="tabs"><button id="tbD">股利</button><button id="tbS">變化</button><button id="tbQ">即時</button><button id="tbW">提領試算</button></div>
+</div>
+<div class="tabs"><button id="tbD">股利</button><button id="tbS">變化</button><button id="tbQ">即時</button><button id="tbW">試算</button></div>
 <section id="tabS" style="display:none">
 <div class="card"><h2>新增紀錄</h2>
 <div class="dvf"><input type="date" id="dvsd"><button id="dvsfill" class="btn2">帶入目前數值</button></div>
@@ -141,7 +143,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="sum" id="qsum" style="margin:6px 0 2px;font-size:15px"></div><div class="sum" id="qnet" style="margin:0 0 4px;font-size:14px"></div>
 <div class="tw"><table id="qt"></table></div>
 <div class="note" id="qmsg"></div>
-<div class="note">報價來自 Yahoo：美股接近即時，台股可能延遲數分鐘到 20 分鐘。市值依 A 區持有股數與即時匯率換算成台幣；各列損益以前一交易日收盤與匯率為基準；上方「盤中變動」只加總灰底（盤中）且有持有的標的。全部標的依代號排序，沒持有的顯示「未持有」。開著這個分頁時每 5 分鐘自動更新，要更快請按「更新」。灰底＝目前正在盤中。美股盤前（美東 04:00–09:30）或盤後（16:00–20:00）有成交時，價格下方會多一行小字，只供參考，不計入市值與淨值。</div></div>
+<div class="note">報價來自 Yahoo：美股接近即時，台股可能延遲數分鐘到 20 分鐘。市值依持有股數與即時匯率換算成台幣；各列損益以前一交易日收盤與匯率為基準；上方「盤中變動」只加總灰底（盤中）且有持有的標的。全部標的依代號排序，沒持有的顯示「未持有」。開著這個分頁時每 5 分鐘自動更新，要更快請按「更新」。灰底＝目前正在盤中。美股盤前（美東 04:00–09:30）或盤後（16:00–20:00）有成交時，價格下方會多一行小字，只供參考，不計入市值與淨值。</div></div>
 <details class="card"><summary>負債（計算淨值用）</summary>
 <div class="note" style="margin:0 0 4px">只存在你的瀏覽器；登入雲端同步時會跟其他設定一起加密同步，不會出現在公開的 repo。以本息平均攤還、固定利率、每月同一天繳款估算；寬限期內只繳利息、本金不變。提前還本會在該日期之後的第一期之前扣掉本金，之後依你選的方式重算月付或期數；未來日期的還本會計入預計還清時間，但不影響目前餘額。</div>
 <div style="margin-top:10px"><b>信貸</b><div class="lng">
@@ -163,20 +165,21 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="note" id="lnsum" style="margin-top:10px;white-space:pre-line"></div></details>
 </section>
 <section id="tabW" style="display:none">
-<div class="card"><div class="row"><h2 style="margin:0">提領試算</h2><button id="ww_q" class="btn2">更新報價</button></div>
-<div class="row"><label>提領方式</label><select id="ww_mode"><option value="one" selected>單邊提領</option><option value="all">全面再平衡</option></select></div>
-<div class="row"><label>提領頻率</label><select id="ww_per"><option value="3">每季</option><option value="6">每半年</option><option value="12" selected>每年</option></select></div>
-<div class="sl" style="margin:4px 0 8px"><div class="row"><label>提領金額<div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="0" max="100" step="2" value="50"></div>
+<div class="card"><div id="ww_top" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end">
+<div><div class="sum">類型</div><select id="ww_inv" style="width:100%"><option value="0" selected>提領</option><option value="1">投入</option></select></div>
+<div><div class="sum">方式</div><select id="ww_mode" style="width:100%"><option value="one" selected>單邊</option><option value="all">全部</option></select></div>
+<div id="rww_per"><div class="sum" id="ww_perl">提領頻率</div><select id="ww_per" style="width:100%"><option value="3">每季</option><option value="6">每半年</option><option value="12" selected>每年</option></select></div></div>
+<div class="sl" style="margin:4px 0 8px"><div class="row"><label><span id="ww_amtl">提領金額</span><div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="0" max="100" step="2" value="50"></div>
 <div class="sum" id="ww_div" style="margin:-2px 0 8px"></div>
 <div class="row"><label>股票 %<div class="sum" id="ww_sth"></div></label><input type="number" id="ww_st" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="row"><label>債券 %<div class="sum" id="ww_bdh"></div></label><input type="number" id="ww_bd" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="row" id="rww_gd"><label>黃金 %<div class="sum" id="ww_gdh"></div></label><input type="number" id="ww_gd" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="row" id="rww_cs"><label>現金 %<div class="sum" id="ww_csh"></div></label><input type="number" id="ww_cs" min="0" max="100" step="any" inputmode="decimal"></div>
 <div class="warn" id="ww_msg" style="display:none;margin:8px 0 0"></div>
-<div class="note" id="ww_hint"></div></div>
+<div class="row" style="margin-top:6px"><span class="note" id="ww_hint" style="margin:0"></span><button id="ww_q" class="btn2" style="flex:none">更新報價</button></div></div>
 <div class="card" id="ww_card" style="display:none"><div id="ww_out"></div>
-<div class="note" id="ww_n1">只看股票、債券、現金（黃金不計入比例，也不動）。現金平常會被花掉，這裡算出補回目標比例要多少錢，比較股、債各自比目標多多少，從多的那一邊一次賣出補進現金：股票賣 VT、債券賣 GOVT，股數無條件進位，確保現金補足。賣完再對股、債、現金用 5/25 法則檢查：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。</div>
-<div class="note" id="ww_n4">目前持有依類別加總（股票含 0050、2454、00646 等全部股票部位）。提領後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT、黃金用 GLDM 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然夠提領。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
+<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。現金平常會被花掉，這裡算出補回目標比例要多少錢，比較股、債各自比目標多多少，從多的那一邊一次賣出補進現金：股票賣 VT、債券賣 GOVT，股數無條件進位，確保現金補足。賣完再對股、債、現金用 5/25 法則檢查：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。</div>
+<div class="note" id="ww_n4">目前持有依類別加總（股票含 0050、00646 等全部股票部位）。提領（或投入）後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然維持目標。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
 </section>
 <input type="hidden" id="u0050f" value="1"><div class="sub" id="src"></div>
 </main>
@@ -223,31 +226,18 @@ if(f===v)return;e.value=f;let k=0,p=0;while(p<f.length&&k<before){if(/\d/.test(f
 function aAmt(){return N.map((_,i)=>(NUM('sh_'+N[i])||0)*PX[i]/1e4)}
 function wA(){const a=aAmt(),s=a.reduce((x,y)=>x+y,0);
 a.forEach((v,i)=>{const r=RAW[RAW.length-1];$('am'+i).textContent=N[i]=='CASH'?`合計 ${Math.round(NUM('sh_CASH')*1e4).toLocaleString('en-US')} 元`:N[i]=='0050F'?`≈ ${fm(v)}`:N[i]=='USDCASH'?`合計 US$ ${NUM('sh_USDCASH').toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} ≈ ${fm(v)}（匯率 ${LFX.toFixed(2)}）`:`≈ ${fm(v)}（每股 ${UD(i)?'US$ '+(PX[i]/LFX).toFixed(2):'NT$ '+PX[i].toFixed(2)}）`});
-$('sa').textContent='總淨值 '+fm(s)+'｜'+a.map((x,i)=>SN(i)+' '+(s?(x/s*100).toFixed(0):0)+'%').join('、');
 return{w:s?a.map(x=>x/s):N.map(()=>1/N.length),tot:s}}
-const DL=n=>{const v=NUM('dl_'+n)||0;return n=='CASH'?v/1e4:v};  // 買為正、賣為負
-let BV=null,RAWB=null;
-function wB(){BV=null;if($('bmode').value=='sh'){const raw=N.map((n,i)=>((NUM('sh_'+n)||0)+DL(n))*PX[i]/1e4),v=raw.map((x,i)=>ISC(N[i])?0:Math.max(0,x)),cs=N.map((_,i)=>i).filter(i=>ISC(N[i])),PL=cs.reduce((a,i)=>a+raw[i],0),pos=cs.reduce((a,i)=>a+Math.max(0,raw[i]),0);
-// 現金池：台幣＋美元合計；有一邊是負的就用另一邊抵；合計為負代表要另外投入
-cs.forEach(i=>v[i]=PL<=0||pos<=0?0:Math.max(0,raw[i])*PL/pos);const s=v.reduce((a,b)=>a+b,0),ta=aAmt().reduce((x,y)=>x+y,0),cash=s-ta;
-RAWB=raw;$('sb').textContent=`調整後總額 ${fm(s)}｜現金池 ${PL<0?'−'+fm(-PL)+'（現金不夠）':fm(PL)}｜`+(Math.abs(cash)<.005?'不需投入或取回現金':cash>0?`需投入約 ${fm(cash)}`:`可取回約 ${fm(-cash)}`);BV=v;return s?v.map(x=>x/s):N.map(()=>1/N.length)}
-const w=N.map((_,i)=>+$('wb_'+N[i]).value||0),s=w.reduce((a,b)=>a+b,0);
-$('sb').textContent='合計 '+s.toFixed(0)+'%'+(Math.abs(s-100)>.01?'（自動正規化）':'');return s?w.map(x=>x/s):N.map(()=>1/N.length)}
-
 function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg)}
 function base(){const st=getComputedStyle(document.documentElement);Chart.defaults.color=st.getPropertyValue('--mu').trim()||'#888';Chart.defaults.borderColor=st.getPropertyValue('--bd').trim()||'#ddd';
 return{a:st.getPropertyValue('--a').trim()||'#4a6fa5',b:st.getPropertyValue('--b').trim()||'#e8833a'}}
 function update(){save()}
-// 「顯示未持有」關閉時：A 區隱藏沒持有的標的；B 區只在沒持有且沒填目標／加減時隱藏
-function vis(){const h=!$('hidez').checked;N.forEach(n=>{const held=NUM('sh_'+n)!=0,used=(+$('wb_'+n).value||0)>0||NUM('dl_'+n)!==0;$('rsh_'+n).style.display=h&&!held?'none':'';$('rwb_'+n).style.display=$('rdl_'+n).style.display=h&&!held&&!used?'none':''})}
-function showB(){wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),tot=a.reduce((x,y)=>x+y,0),w=wB();
-const SHM=$('bmode').value=='sh';$('wb').style.display=SHM?'none':'';$('wdl').style.display=SHM?'':'none';
-if(SHM)N.forEach((n,i)=>{const s0=NUM('sh_'+n)||0,dl=DL(n),ns=s0+dl;if(ISC(n)){$('dm'+i).textContent=s0||dl?`調整後 ${n=='CASH'?(ns<0?'−':'')+Math.abs(Math.round(ns*1e4)).toLocaleString('en-US')+' 元':(ns<0?'−':'')+'US$ '+Math.abs(ns).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}（併入現金池）`:'';return}$('dm'+i).textContent=s0||dl?`調整後 ${Math.max(0,ns).toLocaleString('en-US')} ${UN(i)} ≈ ${fm(BV[i])}（${(w[i]*100).toFixed(1)}%）`+(ns<0?'｜賣出超過持有':''):''});
-else N.forEach((_,i)=>{const v=w[i]*tot,d=v-a[i],sh=Math.round(d*1e4/PX[i]);const y=Math.round(d*1e4),ys=(y>=0?'+':'−')+Math.abs(y).toLocaleString('en-US')+' 元';$('bm'+i).textContent=`≈ ${fm(v)}（`+(ISC(N[i])&&N[i]!='USDCASH'||N[i]=='0050F'?ys:`${sh>=0?'+':'−'}${Math.abs(sh).toLocaleString('en-US')} ${UN(i)}，${ys}`)+'）'});
-if(!SHM)$('sb').textContent+='｜總額 '+fm(tot);
-{const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});$('bcls').innerHTML=`現金：黃金：債券：股票 ＝ <b>${['現金','黃金','債券','股票'].map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>單一市場曝險佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}
-drawAlloc(a,tot,w);if(CURTAB=='W')wwRender()}
-
+// 「顯示未持有」關閉時隱藏沒持有的標的（現金不隱藏）
+function vis(){}
+function showB(){const{w,tot}=wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0);
+{const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;$('sa').innerHTML=`總值 <b>${fm(tot)}</b>`+(L.length?`｜淨值 <b>${fm(tot-debt)}</b><span class="sum">（負債 ${fm(debt)}）</span>`:'')}
+$('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?'<br><span class="bad">現金池是負的</span>':'');
+{const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
+drawAlloc(a);if(CURTAB=='W')wwRender()}
 let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
 ['S','D','Q','W'].forEach(x=>{$('tab'+x).style.display=x==k?'':'none';$('tb'+x).classList.toggle('on',x==k)});try{localStorage.setItem('pc4tab',k)}catch(e){}
 Object.values(charts).forEach(c=>c.resize&&c.resize())}
@@ -342,29 +332,24 @@ const TWS=new Set(['0050','0050F','2454']);  // 單一市場（台灣）集中�
 const ORD=['CASH','USDCASH','GOVT','STIP','TIP','GLDM','VT','009826','00646','VXUS','0050','0050F','2454'],OI=i=>{const k=ORD.indexOf(N[i]);return k<0?(TWS.has(N[i])?100:50):k};
 const CMAP={VT:'#1f4e8c','009826':'#1f4e8c','00646':'#4a8fd6',VXUS:'#6aaee8'};  // VT 與 009826 同為全球大盤，用同一個藍
 const COL=i=>{if(CMAP[N[i]])return CMAP[N[i]];if(N[i]=='CASH')return'#9e9e9e';if(N[i]=='USDCASH')return'#c9c9c9';if(TWS.has(N[i])){const P=['#6c3483','#a569bd','#d2b4de','#4a235a'],k=N.slice(0,i).filter(n=>TWS.has(n)).length;return P[k%P.length]}const c=CLS(N[i]),k=N.slice(0,i).filter(n=>CLS(n)==c&&!TWS.has(n)).length,L=SHADE[c];return L[k%L.length]};
-function drawAlloc(a,tot,wb){if(!(tot>0))return;const wa=a.map(x=>x/tot),d=wb.map((w,i)=>w*tot-a[i]),c=base(),P=x=>(x*100).toFixed(1)+'%';
+// 圓環的類別順序：股 → 債 → 金 → 現金池 → 台（台灣接回股票，合起來是全球股票曝險）
+const GK=i=>i<0||ISC(N[i])?'現金':N[i]=='0050'||N[i]=='0050F'||N[i]=='2454'?'台':{'股票':'股','債券':'債','黃金':'金'}[CLS(N[i])],GL=['股','債','金','現金','台'],GC=[CCOL['股票'],CCOL['債券'],CCOL['黃金'],'#9e9e9e','#7d3c98'];
+// 顯示用的項目：台幣＋美元現金合併成一個現金池（負的互抵）
+function poolItems(a){const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0),IT=[...N.keys()].filter(i=>!ISC(N[i])&&a[i]>1e-9).map(i=>({i,v:a[i],t:SN(i),c:COL(i),g:GK(i)}));
+if(PL>1e-9)IT.push({i:-1,v:PL,t:'現金池',c:'#9e9e9e',g:'現金'});return IT.sort((x,y)=>GL.indexOf(x.g)-GL.indexOf(y.g)||(x.i<0?-1:OI(x.i))-(y.i<0?-1:OI(y.i)))}
+function drawAlloc(a){const IT=poolItems(a),T=IT.reduce((s,x)=>s+x.v,0);if(!(T>0))return;
 const small={responsive:true,maintainAspectRatio:false,animation:false};
 const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
 const seg={id:'seg',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.font='bold 11px sans-serif';x.textAlign='center';x.textBaseline='middle';
-ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((b,j)=>{if(Math.abs(b.x-b.base)>26&&d.data[j]>0){x.fillStyle=lum(d.backgroundColor)>.6?'#222':'#fff';x.fillText(Math.round(d._lab?d._lab[j]:d.data[j]),(b.x+b.base)/2,b.y)}}));x.restore()}};
-const DB=allLoans().map((o,k)=>({label:o.nm,data:[0,0,o.x.b/1e4],backgroundColor:['#7b241c','#a93226','#cd6155'][k%3],borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)',_debt:1})).filter(x=>x.data[2]>1e-9),dbt=DB.reduce((s,x)=>s+x.data[2],0);
-mk('cv1',{type:'bar',data:{labels:dbt?['A','B','負債']:['A','B'],datasets:[...[...N.keys()].sort((x,y)=>OI(x)-OI(y)).map(i=>({label:SN(i),data:[wa[i]*tot,BV?BV[i]:wb[i]*tot,0],backgroundColor:COL(i),borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)',_i:i})).filter(x=>x.data[0]>1e-9||x.data[1]>1e-9),...DB]},
-options:{...small,indexAxis:'y',scales:{x:{stacked:true,max:Math.max(tot,BV?BV.reduce((x,y)=>x+y,0):0,dbt),ticks:{callback:v=>Math.round(v)}},y:{stacked:true,ticks:{autoSkip:false,font:{size:13,weight:'bold'}}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:i=>i.dataset._debt?`${i.dataset.label} ${fm(i.parsed.x)}（佔負債 ${(i.parsed.x/dbt*100).toFixed(1)}%，為 A 總值的 ${(i.parsed.x/tot*100).toFixed(1)}%）`:`${i.dataset.label} ${fm(i.dataset._lab?i.dataset._lab[i.dataIndex]:i.parsed.x)}（${((i.dataIndex?wb:wa)[i.dataset._i]*100).toFixed(1)}%）`}}}},plugins:[seg]});
-const SH=$('bmode').value=='sh',dd=SH?N.map((n,i)=>DL(n)*PX[i]/1e4):d,need=i=>SH?Math.abs(dd[i])>1e-9:(ISC(N[i])||N[i]=='0050F'?Math.abs(d[i])*1e4>=1:Math.round(d[i]*1e4/PX[i])!=0),ix=N.map((_,i)=>i).filter(need).sort((x,y)=>OI(x)-OI(y));
-$('cv2r').textContent=SH?'依你填的股數加減':'依目標比例算出的買賣金額（換算後不到 1 股的不列）';
-$('cv2n').textContent=ix.length?'':SH?'沒有填任何股數加減。':'目前持有已經等於目標比例，不需要買賣。';
-$('cv2w').style.display=ix.length?'':'none';$('cv2w').style.height=(ix.length*28+40)+'px';if(!ix.length&&charts.cv2){charts.cv2.destroy();delete charts.cv2}
-if(ix.length)mk('cv2',{type:'bar',data:{labels:ix.map(i=>SN(i)),datasets:[{data:ix.map(i=>dd[i]),backgroundColor:ix.map(i=>COL(i)),borderWidth:0}]},
-options:{...small,indexAxis:'y',scales:{x:{ticks:{callback:v=>v}},y:{ticks:{font:{size:12}}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.parsed.x>=0?'買進':'賣出'} ${fm(Math.abs(i.parsed.x))}，約 ${Math.round(Math.abs(i.parsed.x)*1e4/PX[ix[i.dataIndex]]).toLocaleString('en-US')} ${UN(ix[i.dataIndex])}`}}}}});
-const ring=(key,L0,C0,id)=>{const s0=w=>L0.map(L=>N.reduce((s,n,i)=>s+(key(i)==L?w[i]:0),0)),B0=s0(wb),A0=s0(wa),k=L0.map((_,j)=>j).filter(j=>B0[j]>1e-9||A0[j]>1e-9),labels=k.map(j=>L0[j]),cols=k.map(j=>C0[j]),sb=k.map(j=>B0[j]),sa=k.map(j=>A0[j]);
-mk(id,{type:'doughnut',data:{labels,datasets:[{label:'B',data:sb,backgroundColor:cols,borderWidth:1},{label:'A',data:sa,backgroundColor:cols.map(x=>x+'99'),borderWidth:1}]},
-options:{...small,cutout:'35%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:i=>`${i.dataset.label} ${i.label} ${P(i.parsed)}`}}}}})};
-ring(i=>TWS.has(N[i])?'單一市場股票':CLS(N[i]),['單一市場股票','股票','黃金','債券','現金'],['#8e44ad',CCOL['股票'],CCOL['黃金'],CCOL['債券'],'#9e9e9e'],'cv3');
-{window.drawPie=()=>{const OFF=!$('agb').checked,OFT=!$('agt').checked,GK=i=>ISC(N[i])?'現金':N[i]=='2454'?'賭':N[i]=='0050'||N[i]=='0050F'?'台':{'股票':'股','債券':'債','黃金':'金'}[CLS(N[i])],GL=['股','債','金','台','賭','現金'],GC=[CCOL['股票'],CCOL['債券'],CCOL['黃金'],'#7d3c98','#c39bd3','#9e9e9e'],
-oi=N.map((_,i)=>i).filter(i=>a[i]>1e-9&&!(OFF&&GK(i)=='賭')&&!(OFT&&GK(i)=='台')).sort((x,y)=>GL.indexOf(GK(x))-GL.indexOf(GK(y))||OI(x)-OI(y)),gv=GL.map(g=>oi.reduce((s,i)=>s+(GK(i)==g?a[i]:0),0)),gi=GL.map((_,j)=>j).filter(j=>gv[j]>1e-9),T=oi.reduce((s,i)=>s+a[i],0),PC=x=>(x/T*100).toFixed(1)+'%';
+ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((b,j)=>{if(Math.abs(b.x-b.base)>26&&d.data[j]>0){x.fillStyle=lum(d.backgroundColor)>.6?'#222':'#fff';x.fillText(Math.round(d.data[j]),(b.x+b.base)/2,b.y)}}));x.restore()}};
+const DB=allLoans().map((o,k)=>({label:o.nm,data:[0,o.x.b/1e4],backgroundColor:['#7b241c','#a93226','#cd6155'][k%3],borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)',_debt:1})).filter(x=>x.data[1]>1e-9),dbt=DB.reduce((s,x)=>s+x.data[1],0);
+$('cv1w').style.height=(dbt?200:160)+'px';
+mk('cv1',{type:'bar',data:{labels:dbt?['資產','負債']:['資產'],datasets:[...IT.map(x=>({label:x.t,data:[x.v,0],backgroundColor:x.c,borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)'})),...DB]},
+options:{...small,indexAxis:'y',scales:{x:{stacked:true,max:Math.max(T,dbt),ticks:{callback:v=>Math.round(v)}},y:{stacked:true,ticks:{autoSkip:false,font:{size:13,weight:'bold'}}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:i=>i.dataset._debt?`${i.dataset.label} ${fm(i.parsed.x)}（佔負債 ${(i.parsed.x/dbt*100).toFixed(1)}%，為資產的 ${(i.parsed.x/T*100).toFixed(1)}%）`:`${i.dataset.label} ${fm(i.parsed.x)}（${(i.parsed.x/T*100).toFixed(1)}%）`}}}},plugins:[seg]});
+const gv=GL.map(g=>IT.reduce((s,x)=>s+(x.g==g?x.v:0),0)),gi=GL.map((_,j)=>j).filter(j=>gv[j]>1e-9),PC=x=>(x/T*100).toFixed(1)+'%';
 const lab={id:'alab',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.textAlign='center';x.textBaseline='middle';ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((e,j)=>{if(e.endAngle-e.startAngle<.16)return;const p=e.tooltipPosition(),t=d._t[j];x.fillStyle=lum(d.backgroundColor[j])>.6?'#222':'#fff';x.font=(k?'bold 13px':'bold 11px')+' sans-serif';x.fillText(PC(d.data[j]),p.x,p.y-7);x.font=(k?'12px':'10px')+' sans-serif';x.fillText(t,p.x,p.y+7)}));x.restore()}};
-mk('cvA',{type:'doughnut',data:{datasets:[{data:oi.map(i=>a[i]),backgroundColor:oi.map(i=>COL(i)),_t:oi.map(i=>SN(i)),borderColor:'#fff',borderWidth:1},{data:gi.map(j=>gv[j]),backgroundColor:gi.map(j=>GC[j]),_t:gi.map(j=>GL[j]),borderColor:'#fff',borderWidth:1}]},
-options:{...small,cutout:'28%',plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.dataset._t[i.dataIndex]} ${PC(i.parsed)}（${fm(i.parsed)}）`}}}},plugins:[lab]})};drawPie();}}
+mk('cvA',{type:'doughnut',data:{datasets:[{data:IT.map(x=>x.v),backgroundColor:IT.map(x=>x.c),_t:IT.map(x=>x.t),borderColor:'#fff',borderWidth:1},{data:gi.map(j=>gv[j]),backgroundColor:gi.map(j=>GC[j]),_t:gi.map(j=>GL[j]),borderColor:'#fff',borderWidth:1}]},
+options:{...small,cutout:'28%',plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.dataset._t[i.dataIndex]} ${PC(i.parsed)}（${fm(i.parsed)}）`}}}},plugins:[lab]})}
 // ---------- 即時報價（透過 Cloudflare Worker 代理 Yahoo）----------
 const QURL='https://quote.whgu.workers.dev/';let QT=null;
 const ysym=t=>/^\d/.test(t)?t+'.TW':t;
@@ -412,10 +397,10 @@ x.grace?`寬限期中，每月只繳利息約 ${n0(x.pay)} 元；${ym(x.postD)} 
 {const r=rcBal();$('ln3s').textContent=r?[`動用餘額 ${fm(r.b/1e4)}`+(r.cap?`（額度 ${fm(r.cap/1e4)}，尚可動用 ${fm(Math.max(0,r.cap-r.b)/1e4)}）`:''),`每月利息約 ${n0(r.pay)} 元`+(r.plan?`；另有規劃${r.plan>0?'動用':'還款'} ${fm(Math.abs(r.plan)/1e4)}`:'')].join('\n'):''}
 const mp=L.reduce((s,o)=>s+o.x.pay,0),mi=L.reduce((s,o)=>s+(o.x.it||0),0);
 $('lnsum').textContent=L.length?`負債合計 ${fm(debt)}`:'尚未填寫負債';
-$('dbsum').textContent=L.length?`每月貸款支出約 ${n0(mp)} 元，其中利息約 ${n0(mi)} 元（${L.map(o=>o.nm+' '+n0(o.x.pay)).join('、')}）`:'';
+$('dbsum').innerHTML=L.length?`每月貸款支出約 ${n0(mp)} 元，其中利息約 ${n0(mi)} 元<br>（${L.map(o=>o.nm+' '+n0(o.x.pay)).join('、')}）`:'';
 $('qnet').innerHTML=QTV!=null&&L.length?`淨值 ≈ <b>${fm(QTV-debt)}</b><span class="sum">（總市值 − 負債 ${fm(debt)}）</span>`:''}
 async function qLoad(){$('qmsg').textContent='更新中…';
-try{let L=N.map((_,i)=>i).filter(i=>!ISC(N[i])&&N[i]!='0050F').sort((a,b)=>TKS(N[a],N[b]));if(!$('hidez').checked&&L.some(i=>NUM('sh_'+N[i])>0))L=L.filter(i=>NUM('sh_'+N[i])>0);const r=await fetch(QURL+'?s='+encodeURIComponent([...L.map(i=>ysym(N[i])),'TWD=X'].join(',')),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+try{let L=N.map((_,i)=>i).filter(i=>!ISC(N[i])&&N[i]!='0050F').sort((a,b)=>TKS(N[a],N[b]));const r=await fetch(QURL+'?s='+encodeURIComponent([...L.map(i=>ysym(N[i])),'TWD=X'].join(',')),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
 const j=await r.json(),Q=Object.fromEntries(j.q.map(x=>[x.s,x])),fx=Q['TWD=X'],okfx=fx&&!fx.error&&fx.price;QQ=Q;QQT=new Date();{const o=PX.join();if(livePX()!=o){showB();clearTimeout(window.tm);window.tm=setTimeout(update,250)}}
 let tv=0,tp=0,lv=0,lp=0,ln=0,h='<tr><th>標的</th><th>價格</th><th>漲跌</th><th>市值／今日</th><th>時間</th></tr>';
 const chg=(c,pc)=>`${c>0?'+':''}${c.toFixed(2)}<br>${c>0?'+':''}${(pc*100).toFixed(2)}%`,cl=c=>c>0?'up':c<0?'dn':'';
@@ -428,79 +413,98 @@ h+=`<tr class="${qOpen(q)?'live':''}"><td>${t}</td><td>${q.price.toFixed(2)}<br>
 if(u&&okfx){tv+=uv;tp+=up}}
 if(okfx){const c=fx.price-fx.prev;h+=`<tr class="${qOpen(fx)?'live':''}"><td>USD/TWD</td><td>${fx.price.toFixed(3)}</td><td class="${cl(c)}">${chg(c,c/fx.prev)}</td><td class="sum">匯率</td><td class="sum">${qTime(fx)}</td></tr>`}
 $('qt').innerHTML=h;QTV=tv;qNet();const d=lv-lp;
-$('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b class="${cl(d)}">${d>=0?'+':''}${d.toFixed(1)} 萬（${d>=0?'+':''}${(lp?d/lp*100:0).toFixed(2)}%）</b><span class="sum">（${ln} 檔盤中）</span>`:'<span class="sum">目前持有的標的都不在盤中</span>'):'A 區沒有填持有股數，只顯示報價';
+$('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b class="${cl(d)}">${d>=0?'+':''}${d.toFixed(1)} 萬（${d>=0?'+':''}${(lp?d/lp*100:0).toFixed(2)}%）</b><span class="sum">（${ln} 檔盤中）</span>`:'<span class="sum">目前持有的標的都不在盤中</span>'):'沒有填持有股數，只顯示報價';
 const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新於 ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`}
 catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
 // ---------- 現金分帳戶：台幣（元，整數）與美元（小數兩位）分開填，加總寫回 sh_CASH（萬）與 sh_USDCASH（美元） ----------
-const CSB=[['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_dawho','大戶'],['cs_ctbc','中信'],['cs_cathay','國泰']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
+const CSB=[['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_ctbc','中信'],['cs_cathay','國泰']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
 function fmtDec(e){const v=String(e.value),ng=e.classList.contains('sg')&&/^\s*[-−]/.test(v);let t=v.replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'').slice(0,2);let[a,b]=t.split('.');a=a.replace(/^0+(?=\d)/,'');const f=(ng?'-':'')+(a?Number(a).toLocaleString('en-US'):(b!=null?'0':''))+(b!=null?'.'+b:'');if(f!==v){const pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/[^\d.]/g,'').length;e.value=f;let n=0,p=0;while(p<f.length&&n<before){if(/[\d.]/.test(f[p]))n++;p++}try{e.setSelectionRange(p,p)}catch(x){}}}
-function cashAgg(mig){const val=id=>$(id)?$(id).value.trim():'',two=(L,h,mult,dec)=>{const e=$(h);if(!e)return;const any=L.some(([id])=>val(id)!=='');
+function cashAgg(mig){const val=id=>$(id)?$(id).value.trim():'',two=(L,h,mult,dec)=>{const e=$(h);if(!e)return;const any=[...L,...(h=='sh_CASH'?[['cs_dawho']]:[])].some(([id])=>val(id)!=='');
 if(!any&&mig){const o=NUM(h);if(o>0){const f=$(L[0][0]);f.value=dec?(Math.round(o*mult*100)/100).toString():String(Math.round(o*mult));dec?fmtDec(f):fmtNum(f)}else return}
 const t=L.reduce((s,[id])=>s+NUM(id),0);e.value=String(+(t/mult).toFixed(8))};
 two(CSB,'sh_CASH',1e4,0);two(USB,'sh_USDCASH',1,1)}
-function cashUI(){const b=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>${nm}<input type="text" class="numb sg${dec?' dec':''}" id="${id}" autocomplete="off" placeholder="${dec?'US$':'元'}"></div>`).join('')+'</div>';
-[['CASH',CSB,0],['USDCASH',USB,1]].forEach(([t,L,dec])=>{const r=$('rsh_'+t);if(!r)return;const i=N.indexOf(t);r.outerHTML=`<div id="rsh_${t}"><div class="row"><label>${NM[i]}<div class="sum" id="am${i}"></div></label><input type="hidden" id="sh_${t}" value="0"></div>${b(L,dec)}</div>`})}
+function cashUI(){const g=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>${nm}<input type="text" class="numb sg${dec?' dec':''}" id="${id}" autocomplete="off" placeholder="${dec?'US$':'元'}"></div>`).join('')+'</div>';
+['CASH','USDCASH'].forEach(t=>{const r=$('rsh_'+t);if(r)r.remove()});const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH');
+$('wcash').innerHTML=`<div id="rsh_CASH"><div class="row" style="margin:4px 0 0"><label>台幣現金<div class="sum" id="am${ci}"></div></label><input type="hidden" id="sh_CASH" value="0"></div>${g(CSB,0).replace('class="cgrid"','class="cgrid" style="grid-template-columns:1fr 1fr"')}</div>`+
+`<div id="rsh_USDCASH"><div class="row" style="margin:4px 0 0"><label>美元現金<div class="sum" id="am${ui}"></div></label><input type="hidden" id="sh_USDCASH" value="0"></div>${g(USB,1)}</div>`}
 function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1)}
+// 有持有黃金（股數不是 0）才把黃金列進比例
+const HASG=()=>N.some(n=>CLS(n)=='黃金'&&NUM('sh_'+n)!=0);
 // ---------- 提領試算 ----------
 const WFR=5;  // 單筆買賣未達 5 萬不調整（摩擦成本 > 0.2%）
+// 股票可以用 VT 或 009826 二選一：各自要幾股；賣的時候持股不夠，列出兩檔合起來的賣法
+const STK=['VT','009826'];
+function stkList(X,rnd){return STK.filter(t=>N.includes(t)).map(t=>{const i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null),n=rnd(Math.abs(X)*1e4/px);return{t,i,px,n,amt:n*px/1e4,hold:NUM('sh_'+t)||0,pr:(UD(i)?'US$ '+(px/LFX).toFixed(2):'NT$ '+px.toFixed(2))+(live?' 即時':' 收盤')}})}
+function stkCombo(X){const L=stkList(X,Math.ceil),f=n=>n.toLocaleString('en-US'),Y=Math.abs(X)*1e4;if(L.length<2||!L.some(o=>o.n>o.hold))return'';const tot=L.reduce((s,o)=>s+o.hold*o.px,0);
+if(tot<Y-1)return `VT＋009826 全部賣掉也只有 ${Math.round(tot).toLocaleString('en-US')} 元，不夠 ${Math.round(Y).toLocaleString('en-US')} 元；不足的部分要從其他股票（0050、00646 等）賣。`;
+const out=[];[[0,1],[1,0]].forEach(([a,b])=>{const A=L[a],B=L[b];if(A.hold<=0||A.hold>=A.n)return;const nb=Math.ceil((Y-A.hold*A.px)/B.px);if(nb<=B.hold)out.push(`${A.t} 全賣 ${f(A.hold)} 股＋${B.t} 賣 ${f(nb)} 股`)});
+return out.length?'單一檔持股不夠，可以兩檔一起賣：'+out.join('；或 ')+'。':''}
+function stkHTML(X,sell,rnd,yn){const L=stkList(X,rnd),f=n=>n.toLocaleString('en-US');
+let h=`<div class="sum" style="color:var(--tx)">股票${L.length>1?'，二選一':''}：</div>`+L.map(o=>`<div class="row" style="align-items:flex-start"><div>${o.t}<br><span class="sum">${o.pr}</span></div><div style="text-align:right"><b class="${sell?'bad':'good'}" style="font-size:17px">${sell?'賣':'買'} ${f(o.n)} 股</b><br><span class="sum">${yn(o.amt)}${sell&&o.n>o.hold?`；只持有 ${f(o.hold)} 股`:''}</span></div></div>`).join('');
+const c=sell?stkCombo(X):'';if(c)h+=`<div class="note" style="color:var(--tx)">${c}</div>`;return h}
 // 單邊提領：只看股、債、現金（不含黃金）。現金被花掉後，從超出目標較多的股或債一次賣出，把現金補回目標比例；賣完若觸發 5/25 再列出再平衡
-function wwOne(o,cur,ps,W,yn,ys,fm){const C=['股票','債券','現金'],SB=['股票','債券'],TK={股票:'VT',債券:'GOVT'},T0=C.reduce((s,c)=>s+cur[c],0),T=T0,tg={股票:ps[0]/100,債券:ps[1]/100,現金:ps[2]/100};
+// 單邊投入（inv）：投入金額先進現金，現金超過目標的部分一次買進比目標少最多的股或債；買完若觸發 5/25 再列出再平衡
+function wwOne(o,cur,ps,W,yn,ys,fm,inv){const C=['股票','債券','現金'],SB=['股票','債券'],TK={股票:'VT',債券:'GOVT'},T0=C.reduce((s,c)=>s+cur[c],0),AD=inv?W:0,T=T0+AD,cc=cur['現金']+AD,tg={股票:ps[0]/100,債券:ps[1]/100,現金:ps[2]/100};
 const inf=t=>{const i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null);return{t,i,px,live,hold:NUM('sh_'+t)||0,pr:(UD(i)?'US$ '+(px/LFX).toFixed(2):'NT$ '+px.toFixed(2))+`<span class="sum"> ${live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[t]?' '+DATA.asof[t].slice(5).replace('-','/'):'')}</span>`}};
 if(SB.some(c=>!N.includes(TK[c]))){o.innerHTML='<div class="note">找不到 VT 或 GOVT 的價格資料</div>';return}
-const ex={};SB.forEach(c=>ex[c]=cur[c]-tg[c]*T);const sd=ex['股票']>=ex['債券']?'股票':'債券',ot=sd=='股票'?'債券':'股票',r=inf(TK[sd]);
-const RF=Math.max(0,tg['現金']*T-cur['現金']),n=RF>0?Math.ceil(RF*1e4/r.px):0,amt=n*r.px/1e4,af={...cur};af[sd]-=amt;af['現金']+=amt;
+const ex={};SB.forEach(c=>ex[c]=cur[c]-tg[c]*T);const sd=inv?(ex['股票']<=ex['債券']?'股票':'債券'):(ex['股票']>=ex['債券']?'股票':'債券'),ot=sd=='股票'?'債券':'股票',r=inf(TK[sd]);
+const RF=Math.max(0,inv?cc-tg['現金']*T:tg['現金']*T-cc),n=RF>0?(inv?Math.floor(RF*1e4/r.px):Math.ceil(RF*1e4/r.px)):0,amt=n*r.px/1e4,af={...cur,現金:cc};af[sd]+=inv?amt:-amt;af['現金']+=inv?-amt:amt;const VB=inv?'買':'賣';
 const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',pp=x=>(x*100).toFixed(1),thr=c=>Math.min(.05,.25*tg[c]),dev=c=>T>0?af[c]/T-tg[c]:0,trig=C.filter(c=>Math.abs(dev(c))>thr(c)+1e-12),ex2=(c,v)=>`${c}${v>=0?'多 '+yn(v):'少 '+yn(-v)}`;
-let h=`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T)}</b>；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，目前 ${yn(cur['現金'])}，要補 <b>${yn(RF)}</b></div><div class="sum">黃金 ${fm(cur['黃金'])} 不計入；上面的提領金額橫桿只用來看提領率，這裡依現金缺口自動計算</div>`;
-h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>補完後</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T0)}</span></td><td>${fm(tg[c]*T)}<br><span class="sum">${pp(tg[c])}%</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T)}</span></td></tr>`).join('')+'</table></div>';
+let h=inv?`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T0)}</b>${AD?` + 投入 <b>${fm(AD)}</b> ＝ <b>${fm(T)}</b>`:''}；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，${AD?'加上投入後':'目前'} ${yn(cc)}，可以買進 <b>${yn(RF)}</b></div>`+(cur['黃金']?`<div class="sum">黃金 ${fm(cur['黃金'])} 不計入</div>`:'')
+:`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T)}</b>；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，目前 ${yn(cur['現金'])}，要補 <b>${yn(RF)}</b></div><div class="sum">${cur['黃金']?`黃金 ${fm(cur['黃金'])} 不計入；`:''}上面的提領金額橫桿只用來看提領率，這裡依現金缺口自動計算</div>`;
+h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>'+(inv?'買完後':'補完後')+'</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T0)}</span></td><td>${fm(tg[c]*T)}<br><span class="sum">${pp(tg[c])}%</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T)}</span></td></tr>`).join('')+'</table></div>';
 h+='<h2 style="margin-top:14px">這次要做的事</h2>';
-if(n>0){h+=`<div class="row" style="align-items:flex-start"><div>${r.t} <span class="sum">${sd}</span><br><span class="sum">${r.pr}</span></div><div style="text-align:right"><b class="bad" style="font-size:17px">賣 ${n.toLocaleString('en-US')} 股</b><br><span class="sum">${yn(amt)} 進現金（整股進位，多補 ${yn(amt-RF)}）</span></div></div>`;
-h+=`<div class="note" style="color:var(--tx)">和目標比，${ex2(sd,ex[sd])}、${ex2(ot,ex[ot])}，從比較多的${sd}那邊賣。</div>`;
-if(n>r.hold)h+=`<div class="note bad">${r.t} 要賣 ${n.toLocaleString('en-US')} 股，但 A 區只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。</div>`}
-else h+='<div class="note">現金已經達到目標比例，不用賣。</div>';
-h+='<h2 style="margin-top:14px">5/25 檢查</h2><div class="tw"><table class="wwt"><tr><th>類別</th><th>'+(n>0?'賣完後':'目前')+'</th><th>目標</th><th>差</th><th>門檻</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${P(af[c],T)}</td><td>${pp(tg[c])}%</td><td class="${trig.includes(c)?'bad':''}">${Math.abs(dev(c))<5e-4?'':dev(c)>=0?'+':'−'}${pp(Math.abs(dev(c)))}</td><td>${pp(thr(c))}</td></tr>`).join('')+'</table></div><div class="note">差與門檻單位都是百分點。</div>';
+if(n>0&&sd=='股票'){h+=stkHTML(RF,!inv,inv?Math.floor:Math.ceil,yn);h+=`<div class="note" style="color:var(--tx)">和目標比，${ex2(sd,ex[sd])}、${ex2(ot,ex[ot])}，${inv?`從比較少的${sd}那邊買`:`從比較多的${sd}那邊賣`}。下面的比例以 VT 計算。</div>`}
+else if(n>0){h+=`<div class="row" style="align-items:flex-start"><div>${r.t} <span class="sum">${sd}</span><br><span class="sum">${r.pr}</span></div><div style="text-align:right"><b class="${inv?'good':'bad'}" style="font-size:17px">${VB} ${n.toLocaleString('en-US')} 股</b><br><span class="sum">${inv?`${yn(amt)} 從現金扣（整股捨去，剩 ${yn(RF-amt)} 留在現金）`:`${yn(amt)} 進現金（整股進位，多補 ${yn(amt-RF)}）`}</span></div></div>`;
+h+=`<div class="note" style="color:var(--tx)">和目標比，${ex2(sd,ex[sd])}、${ex2(ot,ex[ot])}，${inv?`從比較少的${sd}那邊買`:`從比較多的${sd}那邊賣`}。</div>`;
+if(!inv&&n>r.hold)h+=`<div class="note bad">${r.t} 要賣 ${n.toLocaleString('en-US')} 股，但只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。</div>`}
+else h+=`<div class="note">${inv?(RF>0?'可投入的金額不到 1 股，不用買。':'現金沒有超過目標比例，不用買。'):'現金已經達到目標比例，不用賣。'}</div>`;
+h+='<h2 style="margin-top:14px">5/25 檢查</h2><div class="tw"><table class="wwt"><tr><th>類別</th><th>'+(n>0?VB+'完後':'目前')+'</th><th>目標</th><th>差</th><th>門檻</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${P(af[c],T)}</td><td>${pp(tg[c])}%</td><td class="${trig.includes(c)?'bad':''}">${Math.abs(dev(c))<5e-4?'':dev(c)>=0?'+':'−'}${pp(Math.abs(dev(c)))}</td><td>${pp(thr(c))}</td></tr>`).join('')+'</table></div><div class="note">差與門檻單位都是百分點。</div>';
 if(!trig.length)h+='<div class="note" style="color:var(--good);font-weight:600">未觸發 5/25，這次只要做上面一個動作。</div>';
 else{const rb=SB.map(c=>{const ri=inf(TK[c]),k=Math.round((tg[c]*T-af[c])*1e4/ri.px);return{c,...ri,k,amt:k*ri.px/1e4}}),f2={...af};rb.forEach(x=>{f2[x.c]+=x.amt;f2['現金']-=x.amt});const rs=rb.filter(x=>x.k);
-h+=`<div class="note bad">${n>0?'賣完後':'目前'}${trig.join('、')}超出 5/25 門檻，還要再平衡（股債回到目標）：</div>`;
-h+=rs.length?'<div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>之後</th></tr>'+rs.map(x=>`<tr><td>${x.t} <span class="sum">${x.c}</span><br><span class="sum">${x.pr}</span></td><td><b class="${x.k>0?'good':'bad'}">${x.k>0?'買':'賣'} ${Math.abs(x.k).toLocaleString('en-US')} 股</b></td><td>${ys(x.amt)}</td><td>${P(f2[x.c],T)}</td></tr>`).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(f2['現金'],T)}</td></tr></table></div>`:'<div class="note">換算後不到 1 股，不用再動。</div>';
-const same=rs.find(x=>x.t==r.t);if(n>0&&same){const net=-n+same.k,oth=rs.filter(x=>x.t!=r.t);h+=`<div class="note"><b>合併成一次做：</b>`+[net?`${net>0?'買':'賣'} ${r.t} ${Math.abs(net).toLocaleString('en-US')} 股`:`${r.t} 不動`,...oth.map(x=>`${x.k>0?'買':'賣'} ${x.t} ${Math.abs(x.k).toLocaleString('en-US')} 股`)].join('、')+'（結果和上面兩步相同）。</div>'}}
+h+=`<div class="note bad">${n>0?VB+'完後':'目前'}${trig.join('、')}超出 5/25 門檻，還要再平衡（股債回到目標）：</div>`;
+h+=rs.length?'<div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>之後</th></tr>'+rs.map(x=>`<tr><td>${x.t} <span class="sum">${x.c}</span><br><span class="sum">${x.pr}</span></td><td><b class="${x.k>0?'good':'bad'}">${x.k>0?'買':'賣'} ${Math.abs(x.k).toLocaleString('en-US')} 股</b>${x.c=='股票'?stkList(x.amt,Math.round).filter(o=>o.t!=x.t).map(o=>`<br><span class="sum">或 ${o.t} ${o.n.toLocaleString('en-US')} 股</span>`).join(''):''}</td><td>${ys(x.amt)}</td><td>${P(f2[x.c],T)}</td></tr>`).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(f2['現金'],T)}</td></tr></table></div>`:'<div class="note">換算後不到 1 股，不用再動。</div>';
+const same=rs.find(x=>x.t==r.t);if(n>0&&same){const net=(inv?n:-n)+same.k,oth=rs.filter(x=>x.t!=r.t);h+=`<div class="note"><b>合併成一次做：</b>`+[net?`${net>0?'買':'賣'} ${r.t} ${Math.abs(net).toLocaleString('en-US')} 股`:`${r.t} 不動`,...oth.map(x=>`${x.k>0?'買':'賣'} ${x.t} ${Math.abs(x.k).toLocaleString('en-US')} 股`)].join('、')+'（結果和上面兩步相同）。</div>'}}
 o.innerHTML=h}
 function wwRender(){const yn=v=>Math.round(v*1e4).toLocaleString('en-US')+' 元',ys=v=>{const r=Math.round(v*1e4);return(r>=0?'+':'−')+Math.abs(r).toLocaleString('en-US')+' 元'},fm=x=>x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' 萬';const o=$('ww_out'),m=$('ww_msg');if(!o)return;
-const C=['股票','債券','黃金','現金'],ID={股票:'ww_st',債券:'ww_bd',黃金:'ww_gd',現金:'ww_cs'},TK={股票:'VT',債券:'GOVT',黃金:'GLDM'};
-const ONE=$('ww_mode').value=='one',CI=ONE?['股票','債券','現金']:C;$('rww_gd').style.display=ONE?'none':'';$('ww_n1').style.display=ONE?'':'none';$('ww_n4').style.display=ONE?'none':'';$('ww_hint').textContent=ONE?'三格比例加總要等於 100%；留一格空白會自動用 100 減出來。':'四格比例加總要等於 100%；留一格空白會自動用 100 減出來。';
+const HG=HASG(),C=HG?['股票','債券','黃金','現金']:['股票','債券','現金'],ID={股票:'ww_st',債券:'ww_bd',黃金:'ww_gd',現金:'ww_cs'},TK={股票:'VT',債券:'GOVT',黃金:'GLDM'};
+const INV=$('ww_inv').value=='1',ONE=$('ww_mode').value=='one',CI=ONE?['股票','債券','現金']:C;$('rww_gd').style.display=ONE||!HG?'none':'';$('ww_amtl').textContent=INV?'投入金額':'提領金額';$('ww_perl').textContent=INV?'投入頻率':'提領頻率';$('rww_per').style.display=$('ww_div').style.display=INV?'none':'';$('ww_top').style.gridTemplateColumns=INV?'1fr 1fr':'1fr 1fr 1fr';
+$('ww_n1').textContent=INV?'只看股票、債券、現金（黃金不計入比例，也不動）。投入金額先進現金，現金超過目標比例的部分，一次買進比目標少最多的那一邊：股票買 VT、債券買 GOVT，股數無條件捨去，不會花超過。已經存進現金池的錢不用再拉橫桿，橫桿放 0 就會直接用現金池超出目標的部分。買完再對股、債、現金用 5/25 法則檢查：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。':$('ww_n1w').textContent;const CW={2:'兩',3:'三',4:'四'};$('ww_n1').style.display=ONE?'':'none';$('ww_n4').style.display=ONE?'none':'';$('ww_hint').textContent=`${CW[CI.length]}格比例加總要等於 100%；留一格空白會自動用 100 減出來。`;
 const a=aAmt(),cur={股票:0,債券:0,黃金:0,現金:0};N.forEach((n,i)=>cur[CLS(n)]+=a[i]);const T=CI.reduce((s,c)=>s+cur[c],0),TL=ONE?'股債現金':'總值';
 CI.forEach(c=>{$(ID[c]+'h').textContent=T?`目前 ${(cur[c]/T*100).toFixed(1)}%（${fm(cur[c])}）`:'';$(ID[c]).placeholder=''});
 const raw=CI.map(c=>$(ID[c]).value.trim()),bl=raw.map((v,j)=>v===''?j:-1).filter(j=>j>=0),sv=raw.reduce((s,v)=>s+(v===''?0:+v||0),0),p=raw.map(v=>v===''?0:+v||0);
 let warn='';const r1=x=>+x.toFixed(2);
-if(bl.length==1){p[bl[0]]=100-sv;$(ID[CI[bl[0]]]).placeholder='自動 '+r1(100-sv);if(100-sv<-1e-9)warn=`其他${ONE?'兩':'三'}格加總 ${r1(sv)}%，已超過 100%`}
-else if(Math.abs(sv-100)>1e-9)warn=`${ONE?'三':'四'}格加總 ${r1(sv)}%，不等於 100%`+(bl.length>1?'（可以留一格空白自動補）':'');
-const W=+$('ww_amt').value||0,PM=+$('ww_per').value||12,PN={3:'季',6:'半年',12:'年'},PK=12/PM;$('ww_amtv').innerHTML=W+' 萬'+(T>0?`<span style="color:var(--b)">｜年化 ${(W*PK/T*100).toFixed(1)}%</span>`:'');
-$('ww_rate').textContent=T>0?`每${PN[PM]} ${W} 萬`+(PK>1?` × ${PK}`:'')+` ÷ ${TL} ${fm(T)}`:'';
+if(bl.length==1){p[bl[0]]=100-sv;$(ID[CI[bl[0]]]).placeholder='自動 '+r1(100-sv);if(100-sv<-1e-9)warn=`其他${CW[CI.length-1]}格加總 ${r1(sv)}%，已超過 100%`}
+else if(Math.abs(sv-100)>1e-9)warn=`${CW[CI.length]}格加總 ${r1(sv)}%，不等於 100%`+(bl.length>1?'（可以留一格空白自動補）':'');
+const W=+$('ww_amt').value||0,PM=+$('ww_per').value||12,PN={3:'季',6:'半年',12:'年'},PK=12/PM;$('ww_amtv').innerHTML=W+' 萬'+(T>0?`<span style="color:var(--b)">｜${INV?'佔既有配置 '+(W/T*100).toFixed(1)+'%':'年化 '+(W*PK/T*100).toFixed(1)+'%'}</span>`:'');
+$('ww_rate').textContent=INV?'':T>0?`每${PN[PM]} ${W} 萬`+(PK>1?` × ${PK}`:'')+` ÷ ${TL} ${fm(T)}`:'';
 {const t=new Date(),p2=x=>String(x).padStart(2,'0'),iso=x=>`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`,td=iso(t),sum=m=>{const s0=iso(new Date(t.getFullYear(),t.getMonth()-m,t.getDate()));return DV.filter(r=>r.d>s0&&r.d<=td).reduce((s,r)=>s+r.a,0)},n0=x=>Math.round(x).toLocaleString('en-US');
 $('ww_div').innerHTML='過去除息合計：'+[3,6,12].map(m=>{const v=sum(m),x=`${{3:'近一季',6:'近半年',12:'近一年'}[m]} ${n0(v)} 元`;return m==PM?`<b style="color:var(--tx)">${x}</b>`:x}).join('｜')+(T>0?(()=>{const dv=sum(PM)/1e4,tt=W+dv;return `<div style="margin-top:4px;color:var(--tx);font-size:13px">加上股利的總提領率：<b style="color:var(--b)">年化 ${(tt*PK/T*100).toFixed(1)}%</b><br><span class="sum">（提領 ${W} 萬 + 近${{3:'一季',6:'半年',12:'一年'}[PM]}股利 ${dv.toFixed(1)} 萬）${PK>1?' × '+PK:''} ÷ ${TL} ${fm(T)}</span></div>`})():'')}
-if(!warn&&!(T>0))warn='A 區沒有填持有股數';
-if(!warn&&!ONE&&W>T)warn=`提領 ${fm(W)} 超過目前${TL} ${fm(T)}`;
+if(!warn&&!(T>0))warn='沒有填持有股數';
+if(!warn&&!ONE&&!INV&&W>T)warn=`提領 ${fm(W)} 超過目前${TL} ${fm(T)}`;
 m.textContent=warn;m.style.display=warn?'':'none';$('ww_card').style.display=warn?'none':'';if(warn){o.innerHTML='';return}
-if(ONE){wwOne(o,cur,p,W,yn,ys,fm);return}
-const T2=T-W,tg={},d={};C.forEach((c,j)=>{tg[c]=T2*p[j]/100;d[c]=tg[c]-cur[c]});
+if(ONE){wwOne(o,cur,p,W,yn,ys,fm,INV);return}
+const WD=INV?-W:W;
+const T2=T-WD,tg={},d={};C.forEach((c,j)=>{tg[c]=T2*p[j]/100;d[c]=tg[c]-cur[c]});
 const TR=['股票','債券','黃金'].filter(c=>N.includes(TK[c]));let act=[...TR],x={};const sk=[];
 // 一次拿掉一個「調整後金額最小且未達門檻」的項目，把它的差額依目標金額比例分給還在調整的項目，重算到穩定為止
 for(;;){const gap=TR.filter(c=>!act.includes(c)).reduce((s,c)=>s+d[c],0),tw=act.reduce((s,c)=>s+tg[c],0);x={};TR.forEach(c=>x[c]=0);
 act.forEach(c=>x[c]=d[c]+gap*(tw>1e-9?tg[c]/tw:1/act.length));
 const lo=act.filter(c=>Math.abs(x[c])<WFR).sort((u,v)=>Math.abs(x[u])-Math.abs(x[v]))[0];if(lo==null)break;act=act.filter(c=>c!=lo);sk.push(lo)}
 const R1=TR.map(c=>{const t=TK[c],i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null),n=act.includes(c)?Math.round(x[c]*1e4/px):0;return{c,t,i,px,live,n,amt:n*px/1e4,hold:NUM('sh_'+t)||0}});
-const AM={};R1.forEach(r=>AM[r.c]=r.amt);const cash2=cur['現金']-R1.reduce((s,r)=>s+r.amt,0)-W,af={...cur};R1.forEach(r=>af[r.c]+=r.amt);af['現金']=cash2;
+const AM={};R1.forEach(r=>AM[r.c]=r.amt);const cash2=cur['現金']-R1.reduce((s,r)=>s+r.amt,0)-WD,af={...cur};R1.forEach(r=>af[r.c]+=r.amt);af['現金']=cash2;
 const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',sg=v=>(v>=0?'+':'−')+fm(Math.abs(v));
-let h=`<div class="sum" style="font-size:14px;color:var(--tx)">目前總值 <b>${fm(T)}</b> − 提領 <b>${fm(W)}</b> ＝ 提領後 <b>${fm(T2)}</b></div>`;
+let h=`<div class="sum" style="font-size:14px;color:var(--tx)">目前總值 <b>${fm(T)}</b> ${INV?'+ 投入':'− 提領'} <b>${fm(W)}</b> ＝ ${INV?'投入':'提領'}後 <b>${fm(T2)}</b></div>`;
 h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>交易後</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T)}</span></td><td>${fm(tg[c])}<br><span class="sum">${P(tg[c],T2)}</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T2)}</span></td></tr>`).join('')+'</table></div>';
 h+='<h2 style="margin-top:14px">買賣</h2><div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>交易後</th></tr>'+R1.map(r=>{const u=UD(r.i),pr=(u?'US$ '+(r.px/LFX).toFixed(2):'NT$ '+r.px.toFixed(2))+`<span class="sum"> ${r.live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[r.t]?' '+DATA.asof[r.t].slice(5).replace('-','/'):'')}</span>`;
-const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買':'賣'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`;
+const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買':'賣'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`+(r.c=='股票'?stkList(r.amt,Math.round).filter(o=>o.t!=r.t).map(o=>`<br><span class="sum">或 ${o.t} ${o.n.toLocaleString('en-US')} 股</span>`).join(''):'');
 return `<tr><td>${r.t} <span class="sum">${r.c}</span><br><span class="sum">${pr}</span></td><td>${act2}</td><td>${r.n?ys(r.amt):'<span class="sum">原差 '+ys(d[r.c])+'</span>'}</td><td>${P(af[r.c],T2)}</td></tr>`}).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(af['現金'],T2)}</td></tr>`+'</table></div>';
 const nt=[];
 if(sk.length)nt.push(sk.map(c=>`${c}（${TK[c]}）原本要${d[c]>=0?'買':'賣'} ${yn(Math.abs(d[c]))}`).join('、')+`，未達 ${WFR} 萬，這次不調整；`+(act.length?`差額 ${ys(sk.reduce((s,c)=>s+d[c],0))} 改由 ${act.join('、')} 依目標金額比例分攤。`:'全部項目都不調整，差額由現金支應。'));
-R1.forEach(r=>{if(r.n<0&&-r.n>r.hold)nt.push(`${r.t} 要賣 ${(-r.n).toLocaleString('en-US')} 股，但 A 區只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。`)});
+R1.forEach(r=>{if(r.n>=0)return;if(r.c=='股票'){const c=stkCombo(r.amt);if(c)nt.push(c)}else if(-r.n>r.hold)nt.push(`${r.t} 要賣 ${(-r.n).toLocaleString('en-US')} 股，但只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。`)});
 const buy=R1.reduce((s,r)=>s+Math.max(0,r.amt),0),sell=R1.reduce((s,r)=>s+Math.max(0,-r.amt),0);
-nt.push(`賣出合計 ${yn(sell)}、買進合計 ${yn(buy)}；交易後現金 ${cash2<0?'−'+yn(-cash2):yn(cash2)}（提領後的目標 ${yn(tg['現金'])}，差 ${(()=>{const v=Math.round((cash2-tg['現金'])*1e4);return (v>=0?'+':'−')+Math.abs(v).toLocaleString('en-US')})()} 元）。`);
-if(cash2<-1e-9)nt.push('交易後現金不夠提領，請多賣一些或降低提領金額。');
+nt.push(`賣出合計 ${yn(sell)}、買進合計 ${yn(buy)}；交易後現金 ${cash2<0?'−'+yn(-cash2):yn(cash2)}（${INV?'投入':'提領'}後的目標 ${yn(tg['現金'])}，差 ${(()=>{const v=Math.round((cash2-tg['現金'])*1e4);return (v>=0?'+':'−')+Math.abs(v).toLocaleString('en-US')})()} 元）。`);
+if(cash2<-1e-9)nt.push(INV?'交易後現金是負的，買太多了，請降低投入的比例或多賣一些。':'交易後現金不夠提領，請多賣一些或降低提領金額。');
 h+=`<div class="note" style="color:var(--tx);white-space:pre-line">${nt.join('\n')}</div>`;o.innerHTML=h}
 // ---------- 輸出 PDF（列印成 PDF 的快照：第 1 頁現況、第 2 頁起股利）----------
 let QQ=null,QQT=null,LFX=1;
@@ -520,22 +524,22 @@ if(L.length)h+=`<h2>負債</h2><table><tr><th>項目</th><th>期數</th><th>本�
 // ---- 第 2 頁：配置（只記錄目前的 A，不含 B 試算）與變化走勢 ----
 {const IMG=(w,hh,cfg)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=hh;const c=new Chart(cv,{...cfg,options:{...cfg.options,responsive:false,animation:false,devicePixelRatio:2}});const u=cv.toDataURL('image/png');c.destroy();return u};
 const TK={color:'#333'},GR={color:'#ddd'},LG={position:'bottom',labels:{color:'#333',boxWidth:12}};
-const vA=N.map(n=>{const o=rows.find(x=>x.n==n);return o?o.v:0}),ix=[...N.keys()].filter(i=>vA[i]>0).sort((x,y)=>OI(x)-OI(y));
+const vA=N.map(n=>{const o=rows.find(x=>x.n==n);return o?o.v:0}),SNP=i=>N[i]=='CASH'?'現金池':SN(i);{const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),P=(ci>=0?vA[ci]:0)+(ui>=0?vA[ui]:0);if(ci>=0)vA[ci]=Math.max(0,P);if(ui>=0)vA[ui]=0}const ix=[...N.keys()].filter(i=>vA[i]>0).sort((x,y)=>OI(x)-OI(y));
 const SEG={id:'pseg',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.font='bold 22px sans-serif';x.textAlign='center';x.textBaseline='middle';ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((b,j)=>{if(Math.abs(b.x-b.base)>50&&d.data[j]>0){const n=parseInt(d.backgroundColor.slice(1),16),L=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;x.fillStyle=L>.6?'#222':'#fff';x.fillText(Math.round(d.data[j]),(b.x+b.base)/2,b.y)}}));x.restore()}};
 h+=`<div class="pbr"></div><h2>配置</h2>`;
 if(ix.length){const c4={現金:0,黃金:0,債券:0,股票:0};ix.forEach(i=>{c4[CLS(N[i])]+=vA[i]});const st=c4['股票'],tw=ix.reduce((s,i)=>s+(TWS.has(N[i])?vA[i]:0),0),u6=vA[N.indexOf('00646')]||0,vx=vA[N.indexOf('VXUS')]||0;
-h+=`<div class="kv"><span>現金：黃金：債券：股票 ＝ <b>${['現金','黃金','債券','股票'].map(k=>(c4[k]/tot*100).toFixed(1)).join('：')}</b></span><span>單一市場曝險佔股票 <b>${st?(tw/st*100).toFixed(1):'0.0'}%</b></span><span>00646 : VXUS ＝ <b>${u6+vx?(u6/(u6+vx)*100).toFixed(1)+'% : '+(vx/(u6+vx)*100).toFixed(1)+'%':'—'}</b></span></div>`;
+h+=`<div class="kv"><span>${(HASG()?['現金','黃金','債券','股票']:['現金','債券','股票']).join('：')} ＝ <b>${(HASG()?['現金','黃金','債券','股票']:['現金','債券','股票']).map(k=>(c4[k]/tot*100).toFixed(1)).join('：')}</b></span><span>台灣佔股票 <b>${st?(tw/st*100).toFixed(1):'0.0'}%</b></span><span>00646 : VXUS ＝ <b>${u6+vx?(u6/(u6+vx)*100).toFixed(1)+'% : '+(vx/(u6+vx)*100).toFixed(1)+'%':'—'}</b></span></div>`;
 const PD=L.map((o,k)=>({label:o.nm,data:[0,o.x.b/1e4],backgroundColor:['#7b241c','#a93226','#cd6155'][k%3],borderWidth:{right:2},borderColor:'#fff'})).filter(x=>x.data[1]>1e-9);
-h+=`<div class="meta">各標的金額（萬）${PD.length?'；第二條為負債本金餘額，同一個刻度':''}</div><img src="${IMG(1000,PD.length?200:160,{type:'bar',data:{labels:PD.length?['目前','負債']:['目前'],datasets:[...ix.map(i=>({label:SN(i),data:[vA[i],0],backgroundColor:COL(i),borderWidth:{right:2},borderColor:'#fff'})),...PD]},options:{indexAxis:'y',scales:{x:{stacked:true,max:Math.max(tot,debt),ticks:{...TK,callback:v=>Math.round(v)},grid:GR},y:{stacked:true,ticks:TK,grid:{display:false}}},plugins:{legend:LG}},plugins:[SEG]})}">`;
-const GK=i=>ISC(N[i])?'現金':N[i]=='2454'?'賭':N[i]=='0050'||N[i]=='0050F'?'台':{'股票':'股','債券':'債','黃金':'金'}[CLS(N[i])],GL=['股','債','金','台','賭','現金'],GC=[CCOL['股票'],CCOL['債券'],CCOL['黃金'],'#7d3c98','#c39bd3','#9e9e9e'],oi=[...ix].sort((x,y)=>GL.indexOf(GK(x))-GL.indexOf(GK(y))||OI(x)-OI(y)),gv=GL.map(g=>oi.reduce((s,i)=>s+(GK(i)==g?vA[i]:0),0)),gi=GL.map((_,j)=>j).filter(j=>gv[j]>0),PP=v=>(v/tot*100).toFixed(1)+'%';
+h+=`<div class="meta">各標的金額（萬）${PD.length?'；第二條為負債本金餘額，同一個刻度':''}</div><img src="${IMG(1000,PD.length?200:160,{type:'bar',data:{labels:PD.length?['目前','負債']:['目前'],datasets:[...ix.map(i=>({label:SNP(i),data:[vA[i],0],backgroundColor:COL(i),borderWidth:{right:2},borderColor:'#fff'})),...PD]},options:{indexAxis:'y',scales:{x:{stacked:true,max:Math.max(tot,debt),ticks:{...TK,callback:v=>Math.round(v)},grid:GR},y:{stacked:true,ticks:TK,grid:{display:false}}},plugins:{legend:LG}},plugins:[SEG]})}">`;
+const oi=[...ix].sort((x,y)=>GL.indexOf(GK(x))-GL.indexOf(GK(y))||OI(x)-OI(y)),gv=GL.map(g=>oi.reduce((s,i)=>s+(GK(i)==g?vA[i]:0),0)),gi=GL.map((_,j)=>j).filter(j=>gv[j]>0),PP=v=>(v/tot*100).toFixed(1)+'%';
 const PL={id:'plab',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.textBaseline='middle';
 const im=ch.getDatasetMeta(1);x.textAlign='center';im.data.forEach((e,j)=>{if(e.endAngle-e.startAngle<.25)return;const p=e.tooltipPosition();x.font='bold 22px sans-serif';x.lineWidth=5;x.strokeStyle='#000';x.fillStyle='#fff';const t1=GL[gi[j]],t2=PP(gv[gi[j]]);x.strokeText(t1,p.x,p.y-13);x.fillText(t1,p.x,p.y-13);x.strokeText(t2,p.x,p.y+13);x.fillText(t2,p.x,p.y+13)});
-const om=ch.getDatasetMeta(0),S={l:[],r:[]};om.data.forEach((e,j)=>{const a=(e.startAngle+e.endAngle)/2,cx=e.x,cy=e.y,R=e.outerRadius,c=Math.cos(a),s=Math.sin(a),side=c<0?'l':'r';S[side].push({x0:cx+c*R,y0:cy+s*R,x1:cx+c*(R+18),y:cy+s*(R+18),cx,R,side,t:SN(oi[j])+' '+PP(vA[oi[j]])})});
+const om=ch.getDatasetMeta(0),S={l:[],r:[]};om.data.forEach((e,j)=>{const a=(e.startAngle+e.endAngle)/2,cx=e.x,cy=e.y,R=e.outerRadius,c=Math.cos(a),s=Math.sin(a),side=c<0?'l':'r';S[side].push({x0:cx+c*R,y0:cy+s*R,x1:cx+c*(R+18),y:cy+s*(R+18),cx,R,side,t:SNP(oi[j])+' '+PP(vA[oi[j]])})});
 x.font='19px sans-serif';x.fillStyle='#222';x.strokeStyle='#555';x.lineWidth=1.5;
 ['l','r'].forEach(k=>{const A=S[k].sort((p,q)=>p.y-q.y);for(let j=1;j<A.length;j++)if(A[j].y-A[j-1].y<24)A[j].y=A[j-1].y+24;const ov=A.length?A[A.length-1].y-(ch.chartArea.bottom+40):0;if(ov>0)for(let j=A.length-1;j>=0;j--){A[j].y-=ov;if(j&&A[j].y-A[j-1].y>=24)break}
 A.forEach(o=>{const xe=k=='l'?o.cx-o.R-40:o.cx+o.R+40;x.beginPath();x.moveTo(o.x0,o.y0);x.lineTo(o.x1,o.y);x.lineTo(xe,o.y);x.stroke();x.textAlign=k=='l'?'right':'left';x.fillText(o.t,xe+(k=='l'?-6:6),o.y)})});x.restore()}};
 h+=`<div class="meta" style="margin-top:6pt">目前配置（內環：類別；外環：標的；比例佔總值）</div><div style="text-align:center"><img style="width:83%" src="${IMG(1100,560,{type:'doughnut',data:{datasets:[{data:oi.map(i=>vA[i]),backgroundColor:oi.map(i=>COL(i)),borderColor:'#fff',borderWidth:2},{data:gi.map(j=>gv[j]),backgroundColor:gi.map(j=>GC[j]),borderColor:'#fff',borderWidth:2}]},options:{cutout:'25%',layout:{padding:{left:260,right:260,top:30,bottom:30}},plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[PL]})}"></div>`}
-else h+='<div class="note">A 區沒有持股</div>';
+else h+='<div class="note">沒有持股</div>';
 const P=perfData();
 h+=`<div class="meta" style="margin-top:6pt">績效比較（${$('pfo').checked?'參考指標原幣':'台幣計價'}、含息；${P?P.M?'倍數':'%':''}）</div>`;
 if(P)h+=`<img src="${IMG(1000,380,{type:'line',data:{labels:P.labels,datasets:P.ds.map(d=>({...d,borderWidth:d.order?2:5,...(d.order?{}:{borderColor:'#000',backgroundColor:'#000'})}))},options:{scales:{x:{ticks:{...TK,maxTicksLimit:10,maxRotation:0},grid:GR},y:{grace:'5%',ticks:{...TK,precision:1,callback:v=>P.M?v.toFixed(1):v.toFixed(1)+'%'},grid:GR}},layout:{padding:{right:P.pad(22)}},plugins:{legend:LG}},plugins:[P.lab(22)]})}">`;
@@ -559,7 +563,7 @@ const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].
 const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
 const tot=v.reduce((a,b)=>a+b,0),c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=v[i]});const tw=N.reduce((s,n,i)=>s+(TWS.has(n)?v[i]:0),0);
 const t=new Date(),p=x=>String(x).padStart(2,'0'),day=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(TXD0+'T00:00'))/864e5)+1;
-const pc=k=>tot?(c[k]/tot*100).toFixed(1):'0.0',ks=c['現金']>0?['現金','黃金','債券','股票']:['黃金','債券','股票'];
+const pc=k=>tot?(c[k]/tot*100).toFixed(1):'0.0',ks=(c['現金']>0?['現金']:[]).concat(HASG()?['黃金']:[],['債券','股票']);
 const debt=allLoans().reduce((s,o)=>s+o.x.b,0),L=[`【D${day}】${t.getFullYear()}.${p(t.getMonth()+1)}.${p(t.getDate())} 匯 ${fx.toFixed(2)}`,`總 ${Math.round(tot/1e4)} 淨 ${Math.round((tot-debt)/1e4)}`,`${ks.map(pc).join(' : ')} (台 ${c['股票']?(tw/c['股票']*100).toFixed(1):'0.0'}%)`];
 N.forEach((n,i)=>{const sh=NUM('sh_'+n);if(sh)L.push(n=='CASH'?`台幣現金 x ${Math.round(sh*1e4).toLocaleString('en-US')} 元`:n=='USDCASH'?`美元現金 x ${sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`:`${ISC(n)||n=='0050F'?SN(i):n} x ${sh.toLocaleString('en-US')}${n=='0050F'?' 元':''}`)});
 $('txout').value=L.join('\n');$('txout').style.display='';$('txcp').style.display=''}
@@ -601,7 +605,7 @@ const O=$('pfo').checked&&!!R0.FX,FX=R0.FX,ref=k=>{const a=R0[k];if(!a)return nu
 const WK=new Map();S.forEach((x,j)=>{const z=new Date(x.d+'T00:00');z.setDate(z.getDate()-(z.getDay()+6)%7);WK.set(z.toDateString(),j)});const ix=S.length<=120?S.map((_,j)=>j):[...WK.values()];
 const M=$('pfx').checked,Y=v=>v==null?null:M?+v.toFixed(4):+((v-1)*100).toFixed(2),F=v=>M?v.toFixed(1)+' 倍':(v>=0?'+':'')+v.toFixed(1)+'%';
 const NC=(()=>{try{return getComputedStyle(document.body).color||'#000'}catch(e){return'#000'}})(),ds=[{label:'淨值',data:ix.map(j=>Y(IN[j])),borderColor:NC,backgroundColor:NC,borderWidth:4,order:0}];
-[['VT','VT','#1f6fd1'],['AOR','AOR','#27ae60'],['SPY','S&P500（SPY）','#e67e22'],['0050','0050','#8e44ad'],['2454','2454','#c2185b']].forEach(([k,l,c])=>{const r=ref(k);if(r)ds.push({label:l,data:ix.map(j=>Y(r[j])),borderColor:c,backgroundColor:c,borderWidth:1.5,borderDash:[6,4],order:2})});
+[['VT','VT','#1f6fd1'],['AOR','AOR','#27ae60'],['SPY','S&P500（SPY）','#e67e22'],['0050','0050','#8e44ad']].forEach(([k,l,c])=>{const r=ref(k);if(r)ds.push({label:l,data:ix.map(j=>Y(r[j])),borderColor:c,backgroundColor:c,borderWidth:1.5,borderDash:[6,4],order:2})});
 ds.forEach(d=>{d.pointRadius=0;d.tension=.2;d.spanGaps=true});
 const na=S.filter((x,j)=>j&&x.adj).length;
 const lab=fs=>({id:'pfend',afterDatasetsDraw(ch){const d=ch.data.datasets[0],m=ch.getDatasetMeta(0);if(m.hidden)return;let j=d.data.length-1;while(j>=0&&d.data[j]==null)j--;if(j<0)return;const e=m.data[j],x=ch.ctx;x.save();x.font=`bold ${fs}px sans-serif`;x.fillStyle=d.borderColor;x.textAlign='left';x.textBaseline='middle';x.fillText(F(d.data[j]),e.x+6,e.y);x.restore()}});
@@ -617,18 +621,19 @@ for(const k in o){const m=k.match(/^ds_(.+)$/);if(m){if(o[k]=='s'){const d='dl_'
 if(o.u0050f!='1'){const v=+String(o.sh_0050F||'').replace(/[^\d.-]/g,'');if(v>0)o.sh_0050F=String(Math.round(v*1e4));o.u0050f='1'}if(!o.bym&&o.age){const t=new Date(),a=+o.age||38;o.bym=`${t.getFullYear()-a}-${String(t.getMonth()+1).padStart(2,'0')}`}for(const k in o){const m=k.match(/^(sh|wb)(\d)$/),id=m?m[1]+'_'+OLD[+m[2]]:k;if(m&&(id in o))continue;const e=$(id);if(e){if(e.type=='checkbox')e.checked=o[k]=='1';else e.value=o[k]}}}catch(e){}}
 
 function init(){
-if(DATA){NM=DATA.names;N=NM.map(x=>x.split(' ')[0]);DY=DATA.divVT||null;setRows(DATA.rows);$('src').textContent=`資料來源：${DATA.source}；${DATA.proxyNote?DATA.proxyNote+'；':''}更新日 ${DATA.updated}；各標的最新價日期：${Object.entries(DATA.asof||{}).map(([k,v])=>k+' '+v).join('、')}。美元資產以當月底 USD/TWD 換算成台幣。`}
+if(DATA){const EX=new Set(['GLDM','2454']),N0=DATA.names.map(x=>x.split(' ')[0]),KP=N0.map((t,k)=>EX.has(t)?-1:k).filter(k=>k>=0);  // 不再持有的標的：就算 build 資料裡還有也不顯示
+NM=KP.map(k=>DATA.names[k]);N=KP.map(k=>N0[k]);DY=DATA.divVT||null;setRows(DATA.rows.map(r=>[r[0],...KP.map(k=>r[1+k]),r[r.length-1]]));$('src').textContent=`資料來源：${DATA.source}；${DATA.proxyNote?DATA.proxyNote+'；':''}更新日 ${DATA.updated}；各標的最新價日期：${Object.entries(DATA.asof||{}).filter(([k])=>!EX.has(k)).map(([k,v])=>k+' '+v).join('、')}。美元資產以當月底 USD/TWD 換算成台幣。`}
 else{setRows(demoRows());$('warn').style.display='block'}
 const wi=(p,d,u,ip,sub)=>{$(p).innerHTML=NM.map((n,i)=>`<div class="row" id="r${ip}_${N[i]}"><label>${n}<div class="sum" id="${sub}${i}"></div></label><span>${ip=='sh'?`<input type="text" class="numc" id="${ip}_${N[i]}" value="${d[i]}" inputmode="numeric" autocomplete="off">`:`<input type="number" id="${ip}_${N[i]}" value="${d[i]}" min="0" step="any" inputmode="decimal">`} ${(ISC(N[i])||N[i]=='0050F')&&ip=='sh'?UN(i):u}</span></div>`).join('')};
 livePX();
 const DF=(o,v)=>N.map(t=>t in o?o[t]:v);
-wi('wa',DF({GLDM:30,GOVT:500,VT:300,'0050':5000,'00646':2000,VXUS:200},0),'股','sh','am');wi('wb',DF({GLDM:15,GOVT:10,VT:40,'0050':20,'00646':10,VXUS:5},0),'%','wb','bm');$('wdl').innerHTML=NM.map((n,i)=>`<div class="row" id="rdl_${N[i]}"><label>${n}<div class="sum" id="dm${i}"></div></label><span><input type="text" class="numc sg" id="dl_${N[i]}" value="0" autocomplete="off" placeholder="負數＝賣" style="width:96px"> ${N[i]=='CASH'?'元':UN(i)}</span></div>`).join('');
+wi('wa',DF({GLDM:30,GOVT:500,VT:300,'0050':5000,'00646':2000,VXUS:200},0),'股','sh','am');
 cashUI();restore();cashBind();
 document.querySelectorAll('input.numc').forEach(e=>{fmtNum(e);e.addEventListener('input',()=>fmtNum(e))});
 document.querySelectorAll('input[type=number],input[type=range],input[type=month],input.numc,select').forEach(e=>!e.id.startsWith('dv')&&e.id!='qcol'&&e.addEventListener('input',()=>{showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showB);
-$('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')!='0'}catch(e){}$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});try{$('bdet').open=localStorage.getItem('pc4bopen')=='1'}catch(e){}$('bdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4bopen',$('bdet').open?'1':'0')}catch(e){}});
-try{$('adet').open=localStorage.getItem('pc4aopen')!='0'}catch(e){}$('adet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aopen',$('adet').open?'1':'0')}catch(e){}if($('adet').open)showB()});$('txbtn').onclick=genText;$('txcp').onclick=copyText;$('hidez').addEventListener('change',()=>{save();markSet();showB();if(CURTAB=='Q')qLoad()});$('tbQ').onclick=()=>tab('Q');$('tbW').onclick=()=>tab('W');$('ww_q').onclick=()=>qLoad().then(wwRender);$('qbtn').onclick=qLoad;
+$('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')=='1';$('pdet').open=localStorage.getItem('pc4popen')=='1'}catch(e){}$('pdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4popen',$('pdet').open?'1':'0')}catch(e){}});$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});
+$('txbtn').onclick=genText;$('txcp').onclick=copyText;$('tbQ').onclick=()=>tab('Q');$('tbW').onclick=()=>tab('W');$('ww_inv').addEventListener('change',()=>{save();markSet();wwRender()});$('ww_q').onclick=()=>qLoad().then(wwRender);$('qbtn').onclick=qLoad;
 const qc=()=>{try{document.body.classList.toggle('gup',$('qcol').value=='g')}catch(e){}};$('qcol').onchange=()=>{qc();save();markSet()};qc();
 {const t=new Date();$('dvd').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
 $('dvt').innerHTML='<option value="">其他</option>'+[...N].filter(t=>!ISC(t)&&t!='0050F').sort(TKS).map(t=>`<option${t=='GOVT'?' selected':''}>${t}</option>`).join('');

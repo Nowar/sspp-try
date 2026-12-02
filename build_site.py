@@ -6,14 +6,14 @@ import pandas as pd
 import yfinance as yf
 
 # 想換標的只改這裡。美元標的填美元價，0050 為台幣價，最後一項是匯率。
-TICKERS = {'GLDM': 'GLDM', 'GOVT': 'GOVT', 'VT': 'VT', '2454': '2454.TW', '0050': '0050.TW', '009826': '009826.TW', '00646': '00646.TW', 'VXUS': 'VXUS', 'USDTWD': 'TWD=X'}
+TICKERS = {'GOVT': 'GOVT', 'VT': 'VT', '0050': '0050.TW', '009826': '009826.TW', '00646': '00646.TW', 'VXUS': 'VXUS', 'USDTWD': 'TWD=X'}
 # 上市太短的標的：上市前用替代標的（換成台幣）接上，並每年扣 extra 代表費用率與稅負差異
 # 009826 於 2026 年才上市，追蹤全球股票，上市前以 VT 代替；VT 內扣約 0.06%、009826 約 0.5~0.6%，
 # 加上台灣基金投資美股的股息預扣稅（約 0.6%/年），合計每年扣 1.1%
 # 單月漲跌超過 40% 不擋下的標的（個股波動本來就大）；分割斷層的自動修復仍然會執行
-CHECK_SKIP = {'2454'}
+CHECK_SKIP = set()
 PROXY = {'009826': ('VT', 0.011)}
-NAMES = ['GLDM 黃金', 'GOVT 美公債', 'VT 全球股票', '2454 聯發科', '0050 台股', '009826 全球股票(台幣)', '00646 美國S&P500', 'VXUS 美國以外股票']
+NAMES = ['GOVT 美公債', 'VT 全球股票', '0050 台股', '009826 全球股票(台幣)', '00646 美國S&P500', 'VXUS 美國以外股票']
 
 # ---------- 下載與本地快取 ----------
 # 每日收盤價存在 data/*.csv（GitHub Actions 會把它 commit 回 repo）。下次只抓最後一天前 20 天起的新資料，
@@ -172,17 +172,17 @@ try:
 except Exception as e:
     print('VT 配息資料抓取失敗，網頁改用 2% 年殖利率估算：', e)
 
-# 績效比較用的每日參考價（近兩年，還原股價、換成台幣）：VT、AOR、SPY、0050、2454
+# 績效比較用的每日參考價（近兩年，還原股價、換成台幣）：VT、AOR、SPY、0050
 ref_daily = None
 try:
     ex = cached('refs', ['AOR', 'SPY'], adjusted=True, required=False)
-    d = df[['VT', '0050', '2454', 'USDTWD']].copy()
+    d = df[['VT', '0050', 'USDTWD']].copy()
     if ex is not None:
         d = d.join(ex, how='outer')
     d = d.sort_index().ffill(limit=10)
     d = d[d.index >= pd.Timestamp(TODAY) - pd.Timedelta(days=730)]
     ref_daily = {'d': [x.strftime('%Y-%m-%d') for x in d.index]}
-    for k in ['VT', 'AOR', 'SPY', '0050', '2454']:
+    for k in ['VT', 'AOR', 'SPY', '0050']:
         if k in d:
             s = d[k] * (1 if k[0].isdigit() else d['USDTWD'])
             ref_daily[k] = [None if pd.isna(x) else round(float(x), 4) for x in s]
