@@ -107,7 +107,26 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="sum" id="dbsum" style="margin-top:6px"></div>
 <div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><div class="row" style="margin:0 0 2px"><b>現金池</b><span class="sum" id="cpool" style="text-align:right"></span></div><div id="wcash"></div></div>
 <details id="pdet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>待付款</summary><div style="margin-top:6px"><div class="row" style="margin:4px 0 0"><label>台幣現金</label></div><div class="cgrid" style="grid-template-columns:1fr 1fr"><div>Dawho（排除統計）<input type="text" class="numb" id="cs_dawho" inputmode="numeric" autocomplete="off" placeholder="元"></div></div></div></details>
-<details id="adet2" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有標的（股數）</summary><div id="wa" style="margin-top:8px"></div></details>
+<details id="adet2" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有標的</summary><div id="wa" style="margin-top:8px"></div></details>
+<details id="ldet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有負債</summary>
+<div class="note" style="margin:0 0 4px">只存在你的瀏覽器；登入雲端同步時會跟其他設定一起加密同步，不會出現在公開的 repo。以本息平均攤還、固定利率、每月同一天繳款估算；寬限期內只繳利息、本金不變。提前還本會在該日期之後的第一期之前扣掉本金，之後依你選的方式重算月付或期數；未來日期的還本會計入預計還清時間，但不影響目前餘額。</div>
+<div style="margin-top:10px"><b>信貸</b><div class="lng">
+<div>本金（萬）<input type="number" id="ln1p" min="0" step="any" inputmode="decimal"></div><div>起始日<input type="date" id="ln1d"></div>
+<div>年期（年）<input type="number" id="ln1y" min="0" step="1" inputmode="numeric"></div><div>年利率（%）<input type="number" id="ln1r" min="0" step="0.01" inputmode="decimal"></div>
+<div>寬限期（年）<input type="number" id="ln1g" min="0" step="1" inputmode="numeric" value="0"></div></div></div><div class="lng" style="margin-top:6px"><div>提前還本後<select id="ln1m" style="width:100%;margin-top:2px"><option value="pay">月付降低（期數不變）</option><option value="term">期數縮短（月付不變）</option></select></div></div>
+<div class="sum" style="margin-top:8px">提前還本（可填未來的規劃）</div><div id="ln1ppl"></div>
+<div class="dvf" style="grid-template-columns:1.3fr 1fr auto;margin-top:4px"><input type="date" id="ln1ppd"><input type="number" id="ln1ppa" min="0" step="any" inputmode="decimal" placeholder="金額（萬）"><button class="btn2" id="ln1ppb">加入</button></div>
+<input type="hidden" id="ln1pp" value="[]"><div class="note" id="ln1s" style="white-space:pre-line;color:var(--tx)"></div><div style="margin-top:10px"><b>房貸</b><div class="lng">
+<div>本金（萬）<input type="number" id="ln2p" min="0" step="any" inputmode="decimal"></div><div>起始日<input type="date" id="ln2d"></div>
+<div>年期（年）<input type="number" id="ln2y" min="0" step="1" inputmode="numeric"></div><div>年利率（%）<input type="number" id="ln2r" min="0" step="0.01" inputmode="decimal"></div>
+<div>寬限期（年）<input type="number" id="ln2g" min="0" step="1" inputmode="numeric" value="0"></div></div></div><div class="lng" style="margin-top:6px"><div>提前還本後<select id="ln2m" style="width:100%;margin-top:2px"><option value="pay">月付降低（期數不變）</option><option value="term">期數縮短（月付不變）</option></select></div></div>
+<div class="sum" style="margin-top:8px">提前還本（可填未來的規劃）</div><div id="ln2ppl"></div>
+<div class="dvf" style="grid-template-columns:1.3fr 1fr auto;margin-top:4px"><input type="date" id="ln2ppd"><input type="number" id="ln2ppa" min="0" step="any" inputmode="decimal" placeholder="金額（萬）"><button class="btn2" id="ln2ppb">加入</button></div>
+<input type="hidden" id="ln2pp" value="[]"><div class="note" id="ln2s" style="white-space:pre-line;color:var(--tx)"></div>
+<div style="margin-top:14px"><b>理財型房貸</b><div class="note" style="margin:2px 0 0">只繳利息、沒有年限；照銀行顯示的目前動用餘額填，計入負債。</div>
+<div class="lng"><div>目前動用餘額（萬）<input type="number" id="ln3b" min="0" step="any" inputmode="decimal"></div><div>年利率（%）<input type="number" id="ln3r" min="0" step="0.01" inputmode="decimal"></div><div>額度（萬，可不填）<input type="number" id="ln3c" min="0" step="any" inputmode="decimal"></div></div>
+<div class="note" id="ln3s" style="white-space:pre-line;color:var(--tx)"></div></div>
+<div class="note" id="lnsum" style="margin-top:10px;white-space:pre-line"></div></details>
 <div style="margin-top:8px"><button id="txbtn" class="btn2">產生文字</button> <button id="txcp" class="btn2" style="display:none">複製</button>
 <textarea id="txout" readonly style="display:none;width:100%;margin-top:6px;font:13px/1.5 ui-monospace,Menlo,monospace;height:200px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea></div>
 <div class="note">價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。輸入存在這支手機的瀏覽器，登入雲端時加密同步。</div>
@@ -144,25 +163,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="tw"><table id="qt"></table></div>
 <div class="note" id="qmsg"></div>
 <div class="note">報價來自 Yahoo：美股接近即時，台股可能延遲數分鐘到 20 分鐘。市值依持有股數與即時匯率換算成台幣；各列損益以前一交易日收盤與匯率為基準；上方「盤中變動」只加總灰底（盤中）且有持有的標的。全部標的依代號排序，沒持有的顯示「未持有」。開著這個分頁時每 5 分鐘自動更新，要更快請按「更新」。灰底＝目前正在盤中。美股盤前（美東 04:00–09:30）或盤後（16:00–20:00）有成交時，價格下方會多一行小字，只供參考，不計入市值與淨值。</div></div>
-<details class="card"><summary>負債（計算淨值用）</summary>
-<div class="note" style="margin:0 0 4px">只存在你的瀏覽器；登入雲端同步時會跟其他設定一起加密同步，不會出現在公開的 repo。以本息平均攤還、固定利率、每月同一天繳款估算；寬限期內只繳利息、本金不變。提前還本會在該日期之後的第一期之前扣掉本金，之後依你選的方式重算月付或期數；未來日期的還本會計入預計還清時間，但不影響目前餘額。</div>
-<div style="margin-top:10px"><b>信貸</b><div class="lng">
-<div>本金（萬）<input type="number" id="ln1p" min="0" step="any" inputmode="decimal"></div><div>起始日<input type="date" id="ln1d"></div>
-<div>年期（年）<input type="number" id="ln1y" min="0" step="1" inputmode="numeric"></div><div>年利率（%）<input type="number" id="ln1r" min="0" step="0.01" inputmode="decimal"></div>
-<div>寬限期（年）<input type="number" id="ln1g" min="0" step="1" inputmode="numeric" value="0"></div></div></div><div class="lng" style="margin-top:6px"><div>提前還本後<select id="ln1m" style="width:100%;margin-top:2px"><option value="pay">月付降低（期數不變）</option><option value="term">期數縮短（月付不變）</option></select></div></div>
-<div class="sum" style="margin-top:8px">提前還本（可填未來的規劃）</div><div id="ln1ppl"></div>
-<div class="dvf" style="grid-template-columns:1.3fr 1fr auto;margin-top:4px"><input type="date" id="ln1ppd"><input type="number" id="ln1ppa" min="0" step="any" inputmode="decimal" placeholder="金額（萬）"><button class="btn2" id="ln1ppb">加入</button></div>
-<input type="hidden" id="ln1pp" value="[]"><div class="note" id="ln1s" style="white-space:pre-line;color:var(--tx)"></div><div style="margin-top:10px"><b>房貸</b><div class="lng">
-<div>本金（萬）<input type="number" id="ln2p" min="0" step="any" inputmode="decimal"></div><div>起始日<input type="date" id="ln2d"></div>
-<div>年期（年）<input type="number" id="ln2y" min="0" step="1" inputmode="numeric"></div><div>年利率（%）<input type="number" id="ln2r" min="0" step="0.01" inputmode="decimal"></div>
-<div>寬限期（年）<input type="number" id="ln2g" min="0" step="1" inputmode="numeric" value="0"></div></div></div><div class="lng" style="margin-top:6px"><div>提前還本後<select id="ln2m" style="width:100%;margin-top:2px"><option value="pay">月付降低（期數不變）</option><option value="term">期數縮短（月付不變）</option></select></div></div>
-<div class="sum" style="margin-top:8px">提前還本（可填未來的規劃）</div><div id="ln2ppl"></div>
-<div class="dvf" style="grid-template-columns:1.3fr 1fr auto;margin-top:4px"><input type="date" id="ln2ppd"><input type="number" id="ln2ppa" min="0" step="any" inputmode="decimal" placeholder="金額（萬）"><button class="btn2" id="ln2ppb">加入</button></div>
-<input type="hidden" id="ln2pp" value="[]"><div class="note" id="ln2s" style="white-space:pre-line;color:var(--tx)"></div>
-<div style="margin-top:14px"><b>理財型房貸</b><div class="note" style="margin:2px 0 0">只繳利息、沒有年限；照銀行顯示的目前動用餘額填，計入負債。</div>
-<div class="lng"><div>目前動用餘額（萬）<input type="number" id="ln3b" min="0" step="any" inputmode="decimal"></div><div>年利率（%）<input type="number" id="ln3r" min="0" step="0.01" inputmode="decimal"></div><div>額度（萬，可不填）<input type="number" id="ln3c" min="0" step="any" inputmode="decimal"></div></div>
-<div class="note" id="ln3s" style="white-space:pre-line;color:var(--tx)"></div></div>
-<div class="note" id="lnsum" style="margin-top:10px;white-space:pre-line"></div></details>
+
 </section>
 <section id="tabW" style="display:none">
 <div class="card"><div id="ww_top" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end">
@@ -344,7 +345,7 @@ const seg={id:'seg',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.font='bold 1
 ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((b,j)=>{if(Math.abs(b.x-b.base)>26&&d.data[j]>0){x.fillStyle=lum(d.backgroundColor)>.6?'#222':'#fff';x.fillText(Math.round(d.data[j]),(b.x+b.base)/2,b.y)}}));x.restore()}};
 const DB=allLoans().map((o,k)=>({label:o.nm,data:[0,o.x.b/1e4],backgroundColor:['#7b241c','#a93226','#cd6155'][k%3],borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)',_debt:1})).filter(x=>x.data[1]>1e-9),dbt=DB.reduce((s,x)=>s+x.data[1],0);
 $('cv1w').style.height=(dbt?200:160)+'px';
-mk('cv1',{type:'bar',data:{labels:dbt?['資產','負債']:['資產'],datasets:[...IT.map(x=>({label:x.t,data:[x.v,0],backgroundColor:x.c,borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)'})),...DB]},
+mk('cv1',{type:'bar',data:{labels:dbt?['資產','負債']:['資產'],datasets:[...[...IT].sort((x,y)=>(x.i<0?-1:OI(x.i))-(y.i<0?-1:OI(y.i))).map(x=>({label:x.t,data:[x.v,0],backgroundColor:x.c,borderWidth:{right:1},borderColor:'rgba(255,255,255,.75)'})),...DB]},
 options:{...small,indexAxis:'y',scales:{x:{stacked:true,max:Math.max(T,dbt),ticks:{callback:v=>Math.round(v)}},y:{stacked:true,ticks:{autoSkip:false,font:{size:13,weight:'bold'}}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:i=>i.dataset._debt?`${i.dataset.label} ${fm(i.parsed.x)}（佔負債 ${(i.parsed.x/dbt*100).toFixed(1)}%，為資產的 ${(i.parsed.x/T*100).toFixed(1)}%）`:`${i.dataset.label} ${fm(i.parsed.x)}（${(i.parsed.x/T*100).toFixed(1)}%）`}}}},plugins:[seg]});
 const gv=GL.map(g=>IT.reduce((s,x)=>s+(x.g==g?x.v:0),0)),gi=GL.map((_,j)=>j).filter(j=>gv[j]>1e-9),PC=x=>(x/T*100).toFixed(1)+'%';
 const lab={id:'alab',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.textAlign='center';x.textBaseline='middle';ch.data.datasets.forEach((d,k)=>ch.getDatasetMeta(k).data.forEach((e,j)=>{if(e.endAngle-e.startAngle<.16)return;const p=e.tooltipPosition(),t=d._t[j];x.fillStyle=lum(d.backgroundColor[j])>.6?'#222':'#fff';x.font=(k?'bold 13px':'bold 11px')+' sans-serif';x.fillText(PC(d.data[j]),p.x,p.y-7);x.font=(k?'12px':'10px')+' sans-serif';x.fillText(t,p.x,p.y+7)}));x.restore()}};
@@ -632,7 +633,7 @@ cashUI();restore();cashBind();
 document.querySelectorAll('input.numc').forEach(e=>{fmtNum(e);e.addEventListener('input',()=>fmtNum(e))});
 document.querySelectorAll('input[type=number],input[type=range],input[type=month],input.numc,select').forEach(e=>!e.id.startsWith('dv')&&e.id!='qcol'&&e.addEventListener('input',()=>{showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showB);
-$('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')=='1';$('pdet').open=localStorage.getItem('pc4popen')=='1'}catch(e){}$('pdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4popen',$('pdet').open?'1':'0')}catch(e){}});$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});
+$('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')=='1';$('pdet').open=localStorage.getItem('pc4popen')=='1'}catch(e){}try{$('ldet').open=localStorage.getItem('pc4lopen')=='1'}catch(e){}$('ldet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4lopen',$('ldet').open?'1':'0')}catch(e){}});$('pdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4popen',$('pdet').open?'1':'0')}catch(e){}});$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});
 $('txbtn').onclick=genText;$('txcp').onclick=copyText;$('tbQ').onclick=()=>tab('Q');$('tbW').onclick=()=>tab('W');$('ww_inv').addEventListener('change',()=>{save();markSet();wwRender()});$('ww_q').onclick=()=>qLoad().then(wwRender);$('qbtn').onclick=qLoad;
 const qc=()=>{try{document.body.classList.toggle('gup',$('qcol').value=='g')}catch(e){}};$('qcol').onchange=()=>{qc();save();markSet()};qc();
 {const t=new Date();$('dvd').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
