@@ -105,7 +105,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div id="sa" style="font-size:15px"></div>
 <div id="bcls" style="margin-top:6px;font-size:13px"></div>
 <div class="sum" id="dbsum" style="margin-top:6px"></div>
-<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><div class="row" style="margin:0 0 2px"><b>現金池</b><span class="sum" id="cpool" style="text-align:right"></span></div><div id="wcash"></div></div>
+<details id="cdet" open style="margin-top:12px;border-top:1px solid var(--bd);padding-top:4px"><summary>現金池 <span class="sum" id="cpool" style="font-weight:400"></span></summary><div id="wcash"></div></details>
 <details id="pdet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>待付款</summary><div style="margin-top:6px"><div class="row" style="margin:4px 0 0"><label>台幣現金</label></div><div class="cgrid" style="grid-template-columns:1fr 1fr"><div>Dawho（排除統計）<input type="text" class="numb" id="cs_dawho" inputmode="numeric" autocomplete="off" placeholder="元"></div></div></div></details>
 <details id="adet2" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有標的</summary><div id="wa" style="margin-top:8px"></div></details>
 <details id="ldet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有負債</summary>
@@ -236,7 +236,7 @@ function update(){save()}
 function vis(){}
 function showB(){const{w,tot}=wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0);
 {const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;$('sa').innerHTML=`總值 <b>${fm(tot)}</b>`+(L.length?`｜淨值 <b>${fm(tot-debt)}</b><span class="sum">（負債 ${fm(debt)}）</span>`:'')}
-$('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?'<br><span class="bad">現金池是負的</span>':'');
+$('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?' <span class="bad">現金池是負的</span>':'');
 {const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
 drawAlloc(a);if(CURTAB=='W')wwRender()}
 let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
@@ -633,7 +633,7 @@ cashUI();restore();cashBind();
 document.querySelectorAll('input.numc').forEach(e=>{fmtNum(e);e.addEventListener('input',()=>fmtNum(e))});
 document.querySelectorAll('input[type=number],input[type=range],input[type=month],input.numc,select').forEach(e=>!e.id.startsWith('dv')&&e.id!='qcol'&&e.addEventListener('input',()=>{showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showB);
-$('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')=='1';$('pdet').open=localStorage.getItem('pc4popen')=='1'}catch(e){}try{$('ldet').open=localStorage.getItem('pc4lopen')=='1'}catch(e){}$('ldet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4lopen',$('ldet').open?'1':'0')}catch(e){}});$('pdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4popen',$('pdet').open?'1':'0')}catch(e){}});$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});
+$('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')=='1';$('pdet').open=localStorage.getItem('pc4popen')=='1'}catch(e){}try{$('cdet').open=localStorage.getItem('pc4copen')!='0'}catch(e){}$('cdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4copen',$('cdet').open?'1':'0')}catch(e){}});try{$('ldet').open=localStorage.getItem('pc4lopen')=='1'}catch(e){}$('ldet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4lopen',$('ldet').open?'1':'0')}catch(e){}});$('pdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4popen',$('pdet').open?'1':'0')}catch(e){}});$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});
 $('txbtn').onclick=genText;$('txcp').onclick=copyText;$('tbQ').onclick=()=>tab('Q');$('tbW').onclick=()=>tab('W');$('ww_inv').addEventListener('change',()=>{save();markSet();wwRender()});$('ww_q').onclick=()=>qLoad().then(wwRender);$('qbtn').onclick=qLoad;
 const qc=()=>{try{document.body.classList.toggle('gup',$('qcol').value=='g')}catch(e){}};$('qcol').onchange=()=>{qc();save();markSet()};qc();
 {const t=new Date();$('dvd').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
