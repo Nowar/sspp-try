@@ -659,6 +659,8 @@ dvLoad();DVOK=true;dvRender();vInit();
 document.querySelectorAll('[id^=ln]').forEach(e=>{e.addEventListener('input',()=>{qNet();save();markSet()});e.addEventListener('change',()=>{qNet();save();markSet()})});
 document.querySelectorAll('input[type=date]').forEach(e=>e.addEventListener('click',()=>{try{e.showPicker&&e.showPicker()}catch(x){}}));qNet();
 try{const k=localStorage.getItem('pc4tab');tab(['S','D','Q','W'].includes(k)?k:'S')}catch(e){tab('S')}
+// 一打開就抓一次即時報價，讓「目前配置」的總值、淨值跟快照用同一組價格（即時、試算分頁本來就會自己抓）
+if(CURTAB!='Q'&&CURTAB!='W')setTimeout(()=>{qLoad()},300);
 update();showB()}
 init();
 </script>
