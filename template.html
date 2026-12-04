@@ -367,17 +367,18 @@ const qTime=q=>{const d=new Date(q.time*1000),n=new Date(),p=x=>String(x).padSta
 let QTV=null;
 // 貸款目前本金餘額：寬限期只繳息；之後以剩餘期數本息平均攤還
 function lnPP(i){try{return JSON.parse($('ln'+i+'pp').value||'[]')}catch(e){return[]}}
-// 逐期模擬：寬限期只繳息；之後本息平均攤還；提前還本在其日期後的第一期前扣本金，再依模式重算月付或維持月付縮短期數
+// 逐期模擬：寬限期只繳息；之後本息平均攤還；提前還本在其日期當下扣本金。
+// 「月付降低」：還本當月那一期仍照原月付繳，下個月起依剩餘本金重算月付（和銀行實際做法一致）；「期數縮短」：維持月付
 function loanBal(i){const P=(+$('ln'+i+'p').value||0)*1e4,d=$('ln'+i+'d').value,Y=+$('ln'+i+'y').value||0,R=(+$('ln'+i+'r').value||0)/100,G=+$('ln'+i+'g').value||0,mode=$('ln'+i+'m').value||'pay';
 if(!P||!d||!Y)return null;const s=new Date(d+'T00:00'),now=new Date(),n=Y*12,g=Math.min(n,G*12),r=R/12;
 const dt=k=>{const x=new Date(s.getFullYear(),s.getMonth()+k,1);x.setDate(Math.min(s.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
 const am=(b,m)=>m<=0?b:r?b*r/(1-(1+r)**-m):b/m,pp=lnPP(i).map(x=>({t:new Date(x.d+'T00:00'),a:x.a*1e4})).sort((a,b)=>a.t-b.t);
-let b=P,M=null,pi=0,snap=null,ppNow=0,ppAll=0,end=null,postM=null,postK=null;
-const take=lim=>{while(pi<pp.length&&pp[pi].t<=lim){const a=Math.min(b,pp[pi].a);b-=a;ppAll+=a;if(pp[pi].t<=now)ppNow+=a;pi++;if(M!=null&&mode=='pay'&&b>0)M=null}};
+let b=P,M=null,pi=0,snap=null,ppNow=0,ppAll=0,end=null,postM=null,postK=null,rc=0;
+const take=lim=>{while(pi<pp.length&&pp[pi].t<=lim){const a=Math.min(b,pp[pi].a);b-=a;ppAll+=a;if(pp[pi].t<=now)ppNow+=a;if(M!=null&&mode=='pay'&&b>0)rc=pp[pi].t.getFullYear()*12+pp[pi].t.getMonth()+1;pi++}};
 for(let k=1;k<=n;k++){const dk=dt(k);
 if(!snap&&dk>now){take(now);snap={b,k:k-1}}
 take(dk);if(b<=0.5){b=0;end=end||dt(k-1);break}
-let pay;if(k<=g)pay=b*r;else{if(M==null)M=am(b,n-k+1);if(postM==null){postM=M;postK=k}const it=b*r,pr=Math.min(b,M-it);b-=pr;pay=it+pr}
+const mk=dk.getFullYear()*12+dk.getMonth()+1;let pay;if(k<=g)pay=b*r;else{if(rc&&mk>rc){M=am(b,n-k+1);rc=0}if(M==null)M=am(b,n-k+1);if(postM==null){postM=M;postK=k}const it=b*r,pr=Math.min(b,M-it);b-=pr;pay=it+pr;if(rc&&mk>=rc&&b>0.5){M=am(b,n-k);rc=0}}
 if(snap&&snap.next==null){snap.next=pay;snap.grace=k<=g}
 if(b<=0.5){b=0;end=dk;break}}
 if(!snap){take(now);snap={b,k:n,next:0,grace:false}}
