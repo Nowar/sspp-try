@@ -61,6 +61,11 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 .er{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(max-width:560px){.er{grid-template-columns:1fr 1fr}}
 .er div{font-size:12px;color:var(--mu)}.er input{width:100%}
+#calc{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;padding:0 0 env(safe-area-inset-bottom,0px)}
+#calc .cb{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:10px 10px 12px}
+#calc .cd{text-align:right;padding:4px 6px 8px}#calc .ce{font:15px ui-monospace,Menlo,monospace;color:var(--mu);min-height:20px;word-break:break-all}#calc .cr{font-size:26px;font-weight:700;min-height:34px}
+#calc .ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#calc button{font:inherit;font-size:20px;height:48px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);cursor:pointer}
+#calc button.op{color:var(--b);font-weight:700}#calc button.ok{background:var(--tx);color:var(--card);font-weight:700}
 #print{display:none}
 @media print{
  @page{size:A4;margin:12mm}
@@ -182,6 +187,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 </section>
 <input type="hidden" id="u0050f" value="1"><div class="sub" id="src"></div>
 </main>
+<div id="calc"><div class="cb"><div class="cd"><div class="sum" id="calct"></div><div class="ce" id="calce"></div><div class="cr" id="calcr"></div></div><div class="ck" id="calck"></div></div></div>
 <div id="print"></div>
 <script>
 const DATA=/*__DATA__*/null;
@@ -431,9 +437,23 @@ function cashUI(){const g=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>
 ['CASH','USDCASH'].forEach(t=>{const r=$('rsh_'+t);if(r)r.remove()});const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH');
 $('wcash').innerHTML=`<div id="rsh_CASH"><div class="row" style="margin:4px 0 0"><label>台幣現金<div class="sum" id="am${ci}"></div><div class="sum" id="clsum"></div></label><input type="hidden" id="sh_CASH" value="0"><span class="sum" style="white-space:nowrap">額度利率 <input type="number" id="cs_rate" min="0" step="0.01" inputmode="decimal" style="width:64px;padding:5px 6px"> %</span></div>${g(CSB,0).replace('class="cgrid"','class="cgrid" style="grid-template-columns:1fr 1fr"')}</div>`+
 `<div id="rsh_USDCASH"><div class="row" style="margin:4px 0 0"><label>美元現金<div class="sum" id="am${ui}"></div></label><input type="hidden" id="sh_USDCASH" value="0"></div>${g(USB,1)}</div>`}
-function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1)}
+function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1);calcInit()}
 // 有持有黃金（股數不是 0）才把黃金列進比例
 const HASG=()=>N.some(n=>CLS(n)=='黃金'&&NUM('sh_'+n)!=0);
+// ---------- 小計算機：點現金輸入格跳出，可以加減乘除，按「確定」填回 ----------
+let CE=null,CX='';
+const calcEval=x=>{const t=x.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!t.trim())return 0;if(!/^[\d.+\-*/() ]+$/.test(t))return NaN;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?v:NaN}catch(e){return NaN}};
+function calcShow(){const v=calcEval(CX),d=CE&&CE.classList.contains('dec');$('calce').textContent=CX||'0';$('calcr').textContent=isNaN(v)?'…':'= '+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d?2:0})}
+function calcOpen(e){CE=e;CX=String(e.value).replace(/,/g,'').replace(/^-/,'−');const lb=e.parentElement&&e.parentElement.firstChild;$('calct').textContent=(lb&&lb.nodeType==3?lb.textContent.trim():'')+(e.classList.contains('dec')?'（美元）':'（元）');$('calc').style.display='block';calcShow()}
+function calcClose(){$('calc').style.display='none';CE=null}
+function calcKey(k){if(!CE)return;if(k=='C')CX='';else if(k=='⌫')CX=CX.slice(0,-1);else if(k=='取消'){calcClose();return}
+else if(k=='確定'||k=='='){const v=calcEval(CX);if(isNaN(v))return;const d=CE.classList.contains('dec'),r=d?Math.round(v*100)/100:Math.round(v);if(k=='='){CX=String(r).replace(/^-/,'−');calcShow();return}
+CE.value=String(r);CE.dispatchEvent(new Event('input'));calcClose();return}
+else CX+=k;calcShow()}
+function calcInit(){const K=['C','⌫','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','取消','確定'];
+$('calck').innerHTML=K.map(k=>`<button data-k="${k}" class="${/[÷×−+=()]/.test(k)?'op':k=='確定'?'ok':''}"${k=='確定'?' style="grid-column:span 3"':''}>${k}</button>`).join('');
+$('calck').querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.preventDefault();calcKey(b.dataset.k)});
+document.querySelectorAll('input.numb').forEach(e=>{e.setAttribute('inputmode','none');e.addEventListener('click',()=>calcOpen(e))})}
 // ---------- 提領試算 ----------
 const WFR=5;  // 單筆買賣未達 5 萬不調整（摩擦成本 > 0.2%）
 // 股票可以用 VT 或 009826 二選一：各自要幾股；賣的時候持股不夠，列出兩檔合起來的賣法
