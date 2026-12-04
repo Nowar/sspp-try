@@ -123,9 +123,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="sum" style="margin-top:8px">提前還本（可填未來的規劃）</div><div id="ln2ppl"></div>
 <div class="dvf" style="grid-template-columns:1.3fr 1fr auto;margin-top:4px"><input type="date" id="ln2ppd"><input type="number" id="ln2ppa" min="0" step="any" inputmode="decimal" placeholder="金額（萬）"><button class="btn2" id="ln2ppb">加入</button></div>
 <input type="hidden" id="ln2pp" value="[]"><div class="note" id="ln2s" style="white-space:pre-line;color:var(--tx)"></div>
-<div style="margin-top:14px"><b>理財型房貸</b><div class="note" style="margin:2px 0 0">只繳利息、沒有年限；照銀行顯示的目前動用餘額填，計入負債。</div>
-<div class="lng"><div>目前動用餘額（萬）<input type="number" id="ln3b" min="0" step="any" inputmode="decimal"></div><div>年利率（%）<input type="number" id="ln3r" min="0" step="0.01" inputmode="decimal"></div><div>額度（萬，可不填）<input type="number" id="ln3c" min="0" step="any" inputmode="decimal"></div></div>
-<div class="note" id="ln3s" style="white-space:pre-line;color:var(--tx)"></div></div>
+
 <div class="note" id="lnsum" style="margin-top:10px;white-space:pre-line"></div></details>
 <div style="margin-top:8px"><button id="txbtn" class="btn2">產生文字</button> <button id="txcp" class="btn2" style="display:none">複製</button>
 <textarea id="txout" readonly style="display:none;width:100%;margin-top:6px;font:13px/1.5 ui-monospace,Menlo,monospace;height:200px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea></div>
@@ -383,9 +381,9 @@ if(snap&&snap.next==null){snap.next=pay;snap.grace=k<=g}
 if(b<=0.5){b=0;end=dk;break}}
 if(!snap){take(now);snap={b,k:n,next:0,grace:false}}
 return{b:snap.b,k:snap.k,n,pay:snap.next||0,grace:!!snap.grace,postM,postD:postK?dt(postK):null,end:end||dt(n),ppNow,ppPlan:ppAll-ppNow,it:snap.b*r}}
-// 理財型房貸：直接填銀行顯示的目前動用餘額；每月利息＝餘額 × 年利率 ÷ 12
-function rcBal(){const b=(+$('ln3b').value||0)*1e4,R=(+$('ln3r').value||0)/100,C=+$('ln3c').value||0;if(!b&&!C)return null;return{b,pay:b*R/12,it:b*R/12,rc:true,cap:C*1e4,plan:0,k:0,n:0,grace:false}}
-const allLoans=()=>{const L=[[1,'信貸'],[2,'房貸']].map(([i,nm])=>({nm,x:loanBal(i)})).filter(o=>o.x),r=rcBal();if(r)L.push({nm:'理財型房貸',x:r});return L};
+// 額度型負債：台幣現金各帳戶填負數就是動用額度；不知道動用天數，以一整個月估利息
+function creditLine(){const used=CSB.reduce((s,[id])=>s+Math.max(0,-NUM(id)),0),rate=(+($('cs_rate')&&$('cs_rate').value)||0)/100;return{used,rate,it:used*rate/12}}
+const allLoans=()=>{const L=[[1,'信貸'],[2,'房貸']].map(([i,nm])=>({nm,x:loanBal(i)})).filter(o=>o.x);return L};
 function lnRender(i){const L=lnPP(i).map((x,j)=>({...x,j})).sort((a,b)=>a.d<b.d?-1:1);
 $('ln'+i+'ppl').innerHTML=L.map(x=>`<div class="row" style="margin:2px 0"><span class="sum">${x.d}　${x.t?(x.t=='r'?'減 ':'增 '):''}${x.a.toLocaleString('en-US')} 萬</span><button class="del" data-j="${x.j}">刪除</button></div>`).join('');
 $('ln'+i+'ppl').querySelectorAll('.del').forEach(bt=>bt.onclick=()=>{if(bt.dataset.c){const l=lnPP(i);l.splice(+bt.dataset.j,1);$('ln'+i+'pp').value=JSON.stringify(l);save();markSet();lnRender(i);qNet();return}
@@ -396,10 +394,11 @@ const ym=x=>x?`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`:'�
 [[1,'信貸'],[2,'房貸']].forEach(([i])=>{const x=loanBal(i);$('ln'+i+'s').textContent=x?[`目前第 ${x.k}/${x.n} 期，本金餘額 ${fm(x.b/1e4)}`,
 x.grace?`寬限期中，每月只繳利息約 ${n0(x.pay)} 元；${ym(x.postD)} 起月付約 ${n0(x.postM||0)} 元`:`目前月付約 ${n0(x.pay)} 元`,
 `預計 ${ym(x.end)} 還清`+(x.ppNow?`；已提前還本 ${fm(x.ppNow/1e4)}`:'')+(x.ppPlan?`；另有規劃 ${fm(x.ppPlan/1e4)}`:'')].join('\n'):''});
-{const r=rcBal();$('ln3s').textContent=r?[`動用餘額 ${fm(r.b/1e4)}`+(r.cap?`（額度 ${fm(r.cap/1e4)}，尚可動用 ${fm(Math.max(0,r.cap-r.b)/1e4)}）`:''),`每月利息約 ${n0(r.pay)} 元`+(r.plan?`；另有規劃${r.plan>0?'動用':'還款'} ${fm(Math.abs(r.plan)/1e4)}`:'')].join('\n'):''}
-const mp=L.reduce((s,o)=>s+o.x.pay,0),mi=L.reduce((s,o)=>s+(o.x.it||0),0);
+
+const CL=creditLine(),mp=L.reduce((s,o)=>s+o.x.pay,0)+CL.it,mi=L.reduce((s,o)=>s+(o.x.it||0),0)+CL.it,LP=[...L.map(o=>o.nm+' '+n0(o.x.pay)),...(CL.it?['額度 '+n0(CL.it)]:[])];
 $('lnsum').textContent=L.length?`負債合計 ${fm(debt)}`:'尚未填寫負債';
-$('dbsum').innerHTML=L.length?`每月貸款支出約 ${n0(mp)} 元，其中利息約 ${n0(mi)} 元<br>（${L.map(o=>o.nm+' '+n0(o.x.pay)).join('、')}）`:'';
+$('dbsum').innerHTML=LP.length?`每月貸款支出約 ${n0(mp)} 元，其中利息約 ${n0(mi)} 元<br>（${LP.join('、')}）`:'';
+{const e=$('clsum');if(e)e.textContent=CL.used?`額度動用 ${n0(CL.used)} 元`+(CL.rate?`，月息約 ${n0(CL.it)} 元`:'，填額度利率可估月息'):''}
 $('qnet').innerHTML=QTV!=null&&L.length?`淨值 ≈ <b>${fm(QTV-debt)}</b><span class="sum">（總市值 − 負債 ${fm(debt)}）</span>`:''}
 async function qLoad(){$('qmsg').textContent='更新中…';
 try{let L=N.map((_,i)=>i).filter(i=>!ISC(N[i])&&N[i]!='0050F').sort((a,b)=>TKS(N[a],N[b]));const r=await fetch(QURL+'?s='+encodeURIComponent([...L.map(i=>ysym(N[i])),'TWD=X'].join(',')),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -427,7 +426,7 @@ const t=L.reduce((s,[id])=>s+NUM(id),0);e.value=String(+(t/mult).toFixed(8))};
 two(CSB,'sh_CASH',1e4,0);two(USB,'sh_USDCASH',1,1)}
 function cashUI(){const g=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>${nm}<input type="text" class="numb sg${dec?' dec':''}" id="${id}" autocomplete="off" placeholder="${dec?'US$':'元'}"></div>`).join('')+'</div>';
 ['CASH','USDCASH'].forEach(t=>{const r=$('rsh_'+t);if(r)r.remove()});const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH');
-$('wcash').innerHTML=`<div id="rsh_CASH"><div class="row" style="margin:4px 0 0"><label>台幣現金<div class="sum" id="am${ci}"></div></label><input type="hidden" id="sh_CASH" value="0"></div>${g(CSB,0).replace('class="cgrid"','class="cgrid" style="grid-template-columns:1fr 1fr"')}</div>`+
+$('wcash').innerHTML=`<div id="rsh_CASH"><div class="row" style="margin:4px 0 0"><label>台幣現金<div class="sum" id="am${ci}"></div><div class="sum" id="clsum"></div></label><input type="hidden" id="sh_CASH" value="0"><span class="sum" style="white-space:nowrap">額度利率 <input type="number" id="cs_rate" min="0" step="0.01" inputmode="decimal" style="width:64px;padding:5px 6px"> %</span></div>${g(CSB,0).replace('class="cgrid"','class="cgrid" style="grid-template-columns:1fr 1fr"')}</div>`+
 `<div id="rsh_USDCASH"><div class="row" style="margin:4px 0 0"><label>美元現金<div class="sum" id="am${ui}"></div></label><input type="hidden" id="sh_USDCASH" value="0"></div>${g(USB,1)}</div>`}
 function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1)}
 // 有持有黃金（股數不是 0）才把黃金列進比例
@@ -522,7 +521,7 @@ let h=`<h1>投資組合快照</h1><div class="meta">產生時間 ${ts}｜價格�
 <h2>現況</h2><div class="kv"><span>總市值 <b>${fm(tot)}</b></span>`+(L.length?`<span>負債 <b>${fm(debt)}</b></span><span>淨值 <b>${fm(tot-debt)}</b></span>`:'')+`</div>
 <table><tr><th>標的</th><th>股數</th><th>價格</th><th>台幣市值</th><th>佔比</th></tr>`+rows.map(o=>`<tr><td>${o.nm}</td><td>${o.n=='CASH'?n0(o.sh*1e4)+' 元':o.n=='USDCASH'?o.sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):o.n=='0050F'?n0(o.sh)+' 元':n0(o.sh)}</td><td>${ISC(o.n)||o.n=='0050F'?'—':(o.usd?'US$ ':'NT$ ')+o.px.toFixed(2)}</td><td>${fm(o.v)}</td><td>${tot?(o.v/tot*100).toFixed(1):0}%</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td></td><td>${fm(tot)}</td><td>100%</td></tr></table>
 <h2>資產類別</h2><table><tr><th>類別</th><th>台幣市值</th><th>佔比</th></tr>`+['股票','單一市場股票','債券','黃金','現金'].filter(c=>cls[c]).map(c=>`<tr><td>${c}</td><td>${fm(cls[c])}</td><td>${(cls[c]/tot*100).toFixed(1)}%</td></tr>`).join('')+`</table>`;
-if(L.length)h+=`<h2>負債</h2><table><tr><th>項目</th><th>期數</th><th>本金餘額</th><th>每月應繳</th></tr>`+L.map(o=>`<tr><td>${o.nm}${o.x.grace?'（寬限期）':''}</td><td>${o.x.rc?'循環':o.x.k+'/'+o.x.n}</td><td>${fm(o.x.b/1e4)}</td><td>${n0(o.x.pay)} 元</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td>${fm(debt)}</td><td></td></tr></table><div class="note">負債以本息平均攤還、固定利率估算；理財型房貸以動用餘額計，只計利息。</div>`;
+if(L.length)h+=`<h2>負債</h2><table><tr><th>項目</th><th>期數</th><th>本金餘額</th><th>每月應繳</th></tr>`+L.map(o=>`<tr><td>${o.nm}${o.x.grace?'（寬限期）':''}</td><td>${o.x.rc?'循環':o.x.k+'/'+o.x.n}</td><td>${fm(o.x.b/1e4)}</td><td>${n0(o.x.pay)} 元</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td>${fm(debt)}</td><td></td></tr></table><div class="note">負債以本息平均攤還、固定利率估算。額度型負債（台幣現金負數）已從現金池扣掉，不列在這裡。</div>`;
 // ---- 第 1 頁：配置（只有比例、沒有金額，可以給別人看）；原本的現況（金額）移到第 2 頁 ----
 {const IMG=(w,hh,cfg)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=hh;const c=new Chart(cv,{...cfg,options:{...cfg.options,responsive:false,animation:false,devicePixelRatio:2}});const u=cv.toDataURL('image/png');c.destroy();return u};
 const TK={color:'#333'},GR={color:'#ddd'},LG={position:'bottom',labels:{color:'#333',boxWidth:12}};
