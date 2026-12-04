@@ -182,7 +182,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="warn" id="ww_msg" style="display:none;margin:8px 0 0"></div>
 <div class="row" style="margin-top:6px"><span class="note" id="ww_hint" style="margin:0"></span><button id="ww_q" class="btn2" style="flex:none">更新報價</button></div></div>
 <div class="card" id="ww_card" style="display:none"><div id="ww_out"></div>
-<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。現金平常會被花掉，這裡算出補回目標比例要多少錢，比較股、債各自比目標多多少，從多的那一邊一次賣出補進現金：股票賣 VT、債券賣 GOVT，股數無條件進位，確保現金補足。賣完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。</div>
+<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。提領金額從現金領走（已經花掉的話橫桿放 0），這裡算出把現金補回目標比例要多少錢，比較股、債各自比目標多多少，從多的那一邊一次賣出補進現金：股票賣 VT、債券賣 GOVT，股數無條件進位，確保現金補足。賣完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。</div>
 <div class="note" id="ww_n4">目前持有依類別加總（股票含 0050、00646 等全部股票部位）。提領（或投入）後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然維持目標。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
 </section>
 <input type="hidden" id="u0050f" value="1"><div class="sub" id="src"></div>
@@ -466,16 +466,16 @@ return out.length?'單一檔持股不夠，可以兩檔一起賣：'+out.join('�
 function stkHTML(X,sell,rnd,yn){const L=stkList(X,rnd),f=n=>n.toLocaleString('en-US');
 let h=`<div class="sum" style="color:var(--tx)">股票${L.length>1?'，二選一':''}：</div>`+L.map(o=>`<div class="row" style="align-items:flex-start"><div>${o.t}<br><span class="sum">${o.pr}</span></div><div style="text-align:right"><b class="${sell?'bad':'good'}" style="font-size:17px">${sell?'賣':'買'} ${f(o.n)} 股</b><br><span class="sum">${yn(o.amt)}${sell&&o.n>o.hold?`；只持有 ${f(o.hold)} 股`:''}</span></div></div>`).join('');
 const c=sell?stkCombo(X):'';if(c)h+=`<div class="note" style="color:var(--tx)">${c}</div>`;return h}
-// 單邊提領：只看股、債、現金（不含黃金）。現金被花掉後，從超出目標較多的股或債一次賣出，把現金補回目標比例；賣完若觸發 5/25 再列出再平衡
+// 單邊提領：只看股、債、現金（不含黃金）。提領金額從現金領走（橫桿 0＝只補回已經花掉的），從超出目標較多的股或債一次賣出，把現金補回目標比例；賣完若觸發 5/25 再列出再平衡
 // 單邊投入（inv）：投入金額先進現金，現金超過目標的部分一次買進比目標少最多的股或債；買完若觸發 5/25 再列出再平衡
-function wwOne(o,cur,ps,W,yn,ys,fm,inv){const C=['股票','債券','現金'],SB=['股票','債券'],TK={股票:'VT',債券:'GOVT'},T0=C.reduce((s,c)=>s+cur[c],0),AD=inv?W:0,T=T0+AD,cc=cur['現金']+AD,tg={股票:ps[0]/100,債券:ps[1]/100,現金:ps[2]/100};
+function wwOne(o,cur,ps,W,yn,ys,fm,inv){const C=['股票','債券','現金'],SB=['股票','債券'],TK={股票:'VT',債券:'GOVT'},T0=C.reduce((s,c)=>s+cur[c],0),AD=inv?W:-W,T=T0+AD,cc=cur['現金']+AD,tg={股票:ps[0]/100,債券:ps[1]/100,現金:ps[2]/100};
 const inf=t=>{const i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null);return{t,i,px,live,hold:NUM('sh_'+t)||0,pr:(UD(i)?'US$ '+(px/LFX).toFixed(2):'NT$ '+px.toFixed(2))+`<span class="sum"> ${live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[t]?' '+DATA.asof[t].slice(5).replace('-','/'):'')}</span>`}};
 if(SB.some(c=>!N.includes(TK[c]))){o.innerHTML='<div class="note">找不到 VT 或 GOVT 的價格資料</div>';return}
 const ex={};SB.forEach(c=>ex[c]=cur[c]-tg[c]*T);const sd=inv?(ex['股票']<=ex['債券']?'股票':'債券'):(ex['股票']>=ex['債券']?'股票':'債券'),ot=sd=='股票'?'債券':'股票',r=inf(TK[sd]);
 const RF=Math.max(0,inv?cc-tg['現金']*T:tg['現金']*T-cc),n=RF>0?(inv?Math.floor(RF*1e4/r.px):Math.ceil(RF*1e4/r.px)):0,amt=n*r.px/1e4,af={...cur,現金:cc};af[sd]+=inv?amt:-amt;af['現金']+=inv?-amt:amt;const VB=inv?'買':'賣';
 const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',pp=x=>(x*100).toFixed(1),thr=c=>Math.min(.05,.25*tg[c]),dev=c=>T>0?af[c]/T-tg[c]:0,trig=SB.filter(c=>Math.abs(dev(c))>thr(c)+1e-12),ex2=(c,v)=>`${c}${v>=0?'多 '+yn(v):'少 '+yn(-v)}`;
 let h=inv?`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T0)}</b>${AD?` + 投入 <b>${fm(AD)}</b> ＝ <b>${fm(T)}</b>`:''}；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，${AD?'加上投入後':'目前'} ${yn(cc)}，可以買進 <b>${yn(RF)}</b></div>`+(cur['黃金']?`<div class="sum">黃金 ${fm(cur['黃金'])} 不計入</div>`:'')
-:`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T)}</b>；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，目前 ${yn(cur['現金'])}，要補 <b>${yn(RF)}</b></div><div class="sum">${cur['黃金']?`黃金 ${fm(cur['黃金'])} 不計入；`:''}上面的提領金額橫桿只用來看提領率，這裡依現金缺口自動計算</div>`;
+:`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T0)}</b>${W?` − 提領 <b>${fm(W)}</b> ＝ <b>${fm(T)}</b>`:''}；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，${W?'提領後現金':'目前現金'} ${cc<0?'−'+yn(-cc):yn(cc)}，要補 <b>${yn(RF)}</b></div>`+(cur['黃金']?`<div class="sum">黃金 ${fm(cur['黃金'])} 不計入</div>`:'');
 h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>'+(inv?'買完後':'補完後')+'</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T0)}</span></td><td>${fm(tg[c]*T)}<br><span class="sum">${pp(tg[c])}%</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T)}</span></td></tr>`).join('')+'</table></div>';
 h+='<h2 style="margin-top:14px">這次要做的事</h2>';
 if(n>0&&sd=='股票'){h+=stkHTML(RF,!inv,inv?Math.floor:Math.ceil,yn);h+=`<div class="note" style="color:var(--tx)">和目標比，${ex2(sd,ex[sd])}、${ex2(ot,ex[ot])}，${inv?`從比較少的${sd}那邊買`:`從比較多的${sd}那邊賣`}。下面的比例以 VT 計算。</div>`}
