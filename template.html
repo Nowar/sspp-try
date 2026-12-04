@@ -233,9 +233,10 @@ function update(){save()}
 // 「顯示未持有」關閉時隱藏沒持有的標的（現金不隱藏）
 function vis(){}
 function showB(){const{w,tot}=wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0);
-{const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;$('sa').innerHTML=`總值 <b>${fm(tot)}</b>`+(L.length?`｜淨值 <b>${fm(tot-debt)}</b><span class="sum">（負債 ${fm(debt)}）</span>`:'')}
+const TG=tot+Math.max(0,-PL);{const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;$('sa').innerHTML=`總值 <b>${fm(TG)}</b>`+(L.length?`｜淨值 <b>${fm(TG-debt)}</b><span class="sum">（負債 ${fm(debt)}）</span>`:'')}
+const wG=a.map((x,i)=>ISC(N[i])||!(TG>0)?0:x/TG);if(ci>=0&&TG>0)wG[ci]=Math.max(0,PL)/TG;
 $('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?' <span class="bad">現金池是負的</span>':'');
-{const c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
+{const w=wG,c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
 drawAlloc(a);if(CURTAB=='W')wwRender()}
 let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
 ['S','D','Q','W'].forEach(x=>{$('tab'+x).style.display=x==k?'':'none';$('tb'+x).classList.toggle('on',x==k)});try{localStorage.setItem('pc4tab',k)}catch(e){}
@@ -383,7 +384,9 @@ if(!snap){take(now);snap={b,k:n,next:0,grace:false}}
 return{b:snap.b,k:snap.k,n,pay:snap.next||0,grace:!!snap.grace,postM,postD:postK?dt(postK):null,end:end||dt(n),ppNow,ppPlan:ppAll-ppNow,it:snap.b*r}}
 // 額度型負債：台幣現金各帳戶填負數就是動用額度；不知道動用天數，以一整個月估利息
 function creditLine(){const used=CSB.reduce((s,[id])=>s+Math.max(0,-NUM(id)),0),rate=(+($('cs_rate')&&$('cs_rate').value)||0)/100;return{used,rate,it:used*rate/12}}
-const allLoans=()=>{const L=[[1,'信貸'],[2,'房貸']].map(([i,nm])=>({nm,x:loanBal(i)})).filter(o=>o.x);return L};
+// 現金池（台幣＋美元，萬）；額度動用超過正的現金時，差額當成一筆負債「額度」（現金池那項就是 0）
+function poolNow(){const a=aAmt(),ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH');return(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0)}
+const allLoans=()=>{const L=[[1,'信貸'],[2,'房貸']].map(([i,nm])=>({nm,x:loanBal(i)})).filter(o=>o.x),P=poolNow();if(P<-1e-9){const CL=creditLine();L.push({nm:'額度',x:{b:-P*1e4,pay:CL.it,it:CL.it,cl:1,rate:CL.rate,k:0,n:0,grace:false}})}return L};
 function lnRender(i){const L=lnPP(i).map((x,j)=>({...x,j})).sort((a,b)=>a.d<b.d?-1:1);
 $('ln'+i+'ppl').innerHTML=L.map(x=>`<div class="row" style="margin:2px 0"><span class="sum">${x.d}　${x.t?(x.t=='r'?'減 ':'增 '):''}${x.a.toLocaleString('en-US')} 萬</span><button class="del" data-j="${x.j}">刪除</button></div>`).join('');
 $('ln'+i+'ppl').querySelectorAll('.del').forEach(bt=>bt.onclick=()=>{if(bt.dataset.c){const l=lnPP(i);l.splice(+bt.dataset.j,1);$('ln'+i+'pp').value=JSON.stringify(l);save();markSet();lnRender(i);qNet();return}
@@ -395,11 +398,11 @@ const ym=x=>x?`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`:'�
 x.grace?`寬限期中，每月只繳利息約 ${n0(x.pay)} 元；${ym(x.postD)} 起月付約 ${n0(x.postM||0)} 元`:`目前月付約 ${n0(x.pay)} 元`,
 `預計 ${ym(x.end)} 還清`+(x.ppNow?`；已提前還本 ${fm(x.ppNow/1e4)}`:'')+(x.ppPlan?`；另有規劃 ${fm(x.ppPlan/1e4)}`:'')].join('\n'):''});
 
-const CL=creditLine(),mp=L.reduce((s,o)=>s+o.x.pay,0)+CL.it,mi=L.reduce((s,o)=>s+(o.x.it||0),0)+CL.it,LP=[...L.map(o=>o.nm+' '+n0(o.x.pay)),...(CL.it?['額度 '+n0(CL.it)]:[])];
+const CL=creditLine(),hasCL=L.some(o=>o.x.cl),SFV=L.filter(o=>o.x.cl).reduce((s,o)=>s+o.x.b,0)/1e4,mp=L.reduce((s,o)=>s+o.x.pay,0)+(hasCL?0:CL.it),mi=L.reduce((s,o)=>s+(o.x.it||0),0)+(hasCL?0:CL.it),LP=[...L.map(o=>o.nm+' '+n0(o.x.pay)),...(!hasCL&&CL.it?['額度 '+n0(CL.it)]:[])];
 $('lnsum').textContent=L.length?`負債合計 ${fm(debt)}`:'尚未填寫負債';
 $('dbsum').innerHTML=LP.length?`每月貸款支出約 ${n0(mp)} 元，其中利息約 ${n0(mi)} 元<br>（${LP.join('、')}）`:'';
 {const e=$('clsum');if(e)e.textContent=CL.used?`額度動用 ${n0(CL.used)} 元`+(CL.rate?`，月息約 ${n0(CL.it)} 元`:'，填額度利率可估月息'):''}
-$('qnet').innerHTML=QTV!=null&&L.length?`淨值 ≈ <b>${fm(QTV-debt)}</b><span class="sum">（總市值 − 負債 ${fm(debt)}）</span>`:''}
+$('qnet').innerHTML=QTV!=null&&L.length?`淨值 ≈ <b>${fm(QTV+SFV-debt)}</b><span class="sum">（總市值 − 負債 ${fm(debt)}）</span>`:''}
 async function qLoad(){$('qmsg').textContent='更新中…';
 try{let L=N.map((_,i)=>i).filter(i=>!ISC(N[i])&&N[i]!='0050F').sort((a,b)=>TKS(N[a],N[b]));const r=await fetch(QURL+'?s='+encodeURIComponent([...L.map(i=>ysym(N[i])),'TWD=X'].join(',')),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
 const j=await r.json(),Q=Object.fromEntries(j.q.map(x=>[x.s,x])),fx=Q['TWD=X'],okfx=fx&&!fx.error&&fx.price;QQ=Q;QQT=new Date();{const o=PX.join();if(livePX()!=o){showB();clearTimeout(window.tm);window.tm=setTimeout(update,250)}}
@@ -514,14 +517,15 @@ function livePX(){const r=RAW[RAW.length-1],f=QQ&&QQ['TWD=X'],fx=f&&!f.error&&f.
 function exportPDF(){const t=new Date(),p=x=>String(x).padStart(2,'0'),ts=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
 const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].price,fx=live?QQ['TWD=X'].price:r[N.length+1],n0=x=>Math.round(x).toLocaleString('en-US');
 const rows=[];let tot=0;N.forEach((n,i)=>{const sh=NUM('sh_'+n)||0;if(!sh)return;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:q&&!q.error&&q.price!=null?q.price:r[i+1],v=sh*px*(UD(i)?fx:1)/1e4;tot+=v;rows.push({n,nm:NM[i],sh,px,usd:UD(i),v})});
+{const ix=rows.filter(o=>ISC(o.n)),P=ix.reduce((s,o)=>s+o.v,0);if(ix.length){ix.forEach(o=>rows.splice(rows.indexOf(o),1));rows.push({n:'CASH',nm:'現金池（台幣＋美元）',sh:0,px:0,usd:false,v:Math.max(0,P),pool:1});tot=rows.reduce((s,o)=>s+o.v,0)}}
 const src=live?`即時報價（${p(QQT.getHours())}:${p(QQT.getMinutes())} 取得）`:`最近收盤價（資料日 ${DATA&&DATA.asof?Object.values(DATA.asof).sort().pop():r[0]}）`;
 const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;
 const cls={};rows.forEach(o=>{const c=TWS.has(o.n)?'單一市場股票':CLS(o.n);cls[c]=(cls[c]||0)+o.v});
 let h=`<h1>投資組合快照</h1><div class="meta">產生時間 ${ts}｜價格來源：${src}｜美元匯率 ${fx.toFixed(3)}</div>
 <h2>現況</h2><div class="kv"><span>總市值 <b>${fm(tot)}</b></span>`+(L.length?`<span>負債 <b>${fm(debt)}</b></span><span>淨值 <b>${fm(tot-debt)}</b></span>`:'')+`</div>
-<table><tr><th>標的</th><th>股數</th><th>價格</th><th>台幣市值</th><th>佔比</th></tr>`+rows.map(o=>`<tr><td>${o.nm}</td><td>${o.n=='CASH'?n0(o.sh*1e4)+' 元':o.n=='USDCASH'?o.sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):o.n=='0050F'?n0(o.sh)+' 元':n0(o.sh)}</td><td>${ISC(o.n)||o.n=='0050F'?'—':(o.usd?'US$ ':'NT$ ')+o.px.toFixed(2)}</td><td>${fm(o.v)}</td><td>${tot?(o.v/tot*100).toFixed(1):0}%</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td></td><td>${fm(tot)}</td><td>100%</td></tr></table>
+<table><tr><th>標的</th><th>股數</th><th>價格</th><th>台幣市值</th><th>佔比</th></tr>`+rows.map(o=>`<tr><td>${o.nm}</td><td>${o.pool?'—':o.n=='CASH'?n0(o.sh*1e4)+' 元':o.n=='USDCASH'?o.sh.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):o.n=='0050F'?n0(o.sh)+' 元':n0(o.sh)}</td><td>${ISC(o.n)||o.n=='0050F'?'—':(o.usd?'US$ ':'NT$ ')+o.px.toFixed(2)}</td><td>${fm(o.v)}</td><td>${tot?(o.v/tot*100).toFixed(1):0}%</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td></td><td>${fm(tot)}</td><td>100%</td></tr></table>
 <h2>資產類別</h2><table><tr><th>類別</th><th>台幣市值</th><th>佔比</th></tr>`+['股票','單一市場股票','債券','黃金','現金'].filter(c=>cls[c]).map(c=>`<tr><td>${c}</td><td>${fm(cls[c])}</td><td>${(cls[c]/tot*100).toFixed(1)}%</td></tr>`).join('')+`</table>`;
-if(L.length)h+=`<h2>負債</h2><table><tr><th>項目</th><th>期數</th><th>本金餘額</th><th>每月應繳</th></tr>`+L.map(o=>`<tr><td>${o.nm}${o.x.grace?'（寬限期）':''}</td><td>${o.x.rc?'循環':o.x.k+'/'+o.x.n}</td><td>${fm(o.x.b/1e4)}</td><td>${n0(o.x.pay)} 元</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td>${fm(debt)}</td><td></td></tr></table><div class="note">負債以本息平均攤還、固定利率估算。額度型負債（台幣現金負數）已從現金池扣掉，不列在這裡。</div>`;
+if(L.length)h+=`<h2>負債</h2><table><tr><th>項目</th><th>期數</th><th>本金餘額</th><th>每月應繳</th></tr>`+L.map(o=>`<tr><td>${o.nm}${o.x.grace?'（寬限期）':''}</td><td>${o.x.cl?'循環，利率 '+(o.x.rate*100).toFixed(2)+'%':o.x.rc?'循環':o.x.k+'/'+o.x.n}</td><td>${fm(o.x.b/1e4)}</td><td>${n0(o.x.pay)} 元</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td>${fm(debt)}</td><td></td></tr></table><div class="note">負債以本息平均攤還、固定利率估算。額度：台幣現金負數（動用）超過現金池的差額；每月應繳是全部動用金額 × 利率 ÷ 12。</div>`;
 // ---- 第 1 頁：配置（只有比例、沒有金額，可以給別人看）；原本的現況（金額）移到第 2 頁 ----
 {const IMG=(w,hh,cfg)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=hh;const c=new Chart(cv,{...cfg,options:{...cfg.options,responsive:false,animation:false,devicePixelRatio:2}});const u=cv.toDataURL('image/png');c.destroy();return u};
 const TK={color:'#333'},GR={color:'#ddd'},LG={position:'bottom',labels:{color:'#333',boxWidth:12}};
@@ -563,7 +567,7 @@ const TXD0='2026-10-25';  // D1 的日期；今天是第幾天＝今天 − 這�
 async function genText(){$('txbtn').textContent='取得報價中…';try{await qLoad()}catch(e){}$('txbtn').textContent='產生文字';
 const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].price,fx=live?QQ['TWD=X'].price:r[N.length+1];
 const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
-const tot=v.reduce((a,b)=>a+b,0),c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=v[i]});const tw=N.reduce((s,n,i)=>s+(TWS.has(n)?v[i]:0),0);
+const PV=N.reduce((s,n,i)=>s+(ISC(n)?v[i]:0),0),tot=v.reduce((a,b)=>a+b,0)+Math.max(0,-PV),c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=ISC(n)?0:v[i]});c['現金']=Math.max(0,PV);const tw=N.reduce((s,n,i)=>s+(TWS.has(n)?v[i]:0),0);
 const t=new Date(),p=x=>String(x).padStart(2,'0'),day=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(TXD0+'T00:00'))/864e5)+1;
 const pc=k=>tot?(c[k]/tot*100).toFixed(1):'0.0',ks=(c['現金']>0?['現金']:[]).concat(HASG()?['黃金']:[],['債券','股票']);
 const debt=allLoans().reduce((s,o)=>s+o.x.b,0),L=[`【D${day}】${t.getFullYear()}.${p(t.getMonth()+1)}.${p(t.getDate())} 匯 ${fx.toFixed(2)}`,`總 ${Math.round(tot/1e4)} 淨 ${Math.round((tot-debt)/1e4)}`,`${ks.map(pc).join(' : ')} (台 ${c['股票']?(tw/c['股票']*100).toFixed(1):'0.0'}%)`];
@@ -578,7 +582,7 @@ function snSave(){try{localStorage.setItem('pc4snp',JSON.stringify(SNL))}catch(e
 function snMsg(t){const e=$('snmsg');e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',6000)}
 function curVals(){const r=RAW[RAW.length-1],live=QQ&&QQ['TWD=X']&&!QQ['TWD=X'].error&&QQ['TWD=X'].price,fx=live?QQ['TWD=X'].price:r[N.length+1];
 const v=N.map((n,i)=>{const sh=NUM('sh_'+n);if(!sh)return 0;const q=live&&!ISC(n)&&QQ[ysym(n)],px=n=='CASH'?1e4:n=='0050F'||ISC(n)?1:(q&&!q.error&&q.price!=null?q.price:r[i+1]);return sh*px*(UD(i)?fx:1)});
-const tot=v.reduce((a,b)=>a+b,0),debt=allLoans().reduce((s,o)=>s+o.x.b,0);return{tot,debt,net:tot-debt,fx}}
+const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),P=(ci>=0?v[ci]:0)+(ui>=0?v[ui]:0),tot=v.reduce((a,b)=>a+b,0)+Math.max(0,-P),debt=allLoans().reduce((s,o)=>s+o.x.b,0);return{tot,debt,net:tot-debt,fx}}
 function snApply(fn,cm,msg){if(!VK){const o=new Set(SNL);fn(SNL);SNL.forEach(r=>{if(!o.has(r))r.u=1});snSave();snRender();if(msg)snMsg(msg);return}
 snMsg('加密上傳中…');vMutateKey('snp',fn,cm,l=>{SNL=l;snSave();snRender()}).then(()=>snMsg((msg?msg+'，':'')+'已同步')).catch(e=>snMsg('同步失敗：'+e.message))}
 async function snFill(){snMsg('取得報價中…');try{await qLoad()}catch(e){}const c=curVals();$('dvst').value=Math.round(c.tot/1e4);$('dvsn').value=Math.round(c.net/1e4);$('dvsfx').value=c.fx.toFixed(2);snMsg('已帶入目前數值')}
