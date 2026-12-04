@@ -424,7 +424,7 @@ if(u&&okfx){tv+=uv;tp+=up}}
 if(okfx){const c=fx.price-fx.prev;h+=`<tr class="${qOpen(fx)?'live':''}"><td>USD/TWD</td><td>${fx.price.toFixed(3)}</td><td class="${cl(c)}">${chg(c,c/fx.prev)}</td><td class="sum">匯率</td><td class="sum">${qTime(fx)}</td></tr>`}
 $('qt').innerHTML=h;QTV=tv;qNet();const d=lv-lp;
 $('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b class="${cl(d)}">${d>=0?'+':''}${d.toFixed(1)} 萬（${d>=0?'+':''}${(lp?d/lp*100:0).toFixed(2)}%）</b><span class="sum">（${ln} 檔盤中）</span>`:'<span class="sum">目前持有的標的都不在盤中</span>'):'沒有填持有股數，只顯示報價';
-const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新於 ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`}
+try{perfRender()}catch(e){}const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新於 ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`}
 catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
 // ---------- 現金分帳戶：台幣（元，整數）與美元（小數兩位）分開填，加總寫回 sh_CASH（萬）與 sh_USDCASH（美元） ----------
 const CSB=[['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_ctbc','中信'],['cs_cathay','國泰']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
@@ -622,12 +622,14 @@ $('sncn').textContent=(A0.length<=120?'圖表顯示每一筆紀錄':'紀錄超�
 if(A.length)mk('snc',{type:'bar',data:{labels:A.map(x=>x.d.slice(5).replace('-','/')),datasets:[{type:'line',label:'淨值',yAxisID:'y1',data:A.map(x=>x.n),borderColor:'#e8833a',backgroundColor:'#e8833a',borderWidth:2.5,pointRadius:A.length<40?3:0,tension:.25,order:0},{type:'bar',label:'總值',yAxisID:'y',data:A.map(x=>x.t),backgroundColor:A.map(x=>x.adj?'rgba(142,68,173,.6)':'rgba(74,111,165,.55)'),borderColor:A.map(x=>x.adj?'#8e44ad':'#4a6fa5'),borderWidth:1,borderRadius:3,order:1}]},
 options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:7,maxRotation:0}},y:{position:'left',beginAtZero:false,grace:'8%',title:{display:true,text:'總值',color:'#4a6fa5'},ticks:{color:'#4a6fa5',callback:v=>v.toLocaleString('en-US')}},y1:{position:'right',beginAtZero:false,grace:'8%',grid:{drawOnChartArea:false},title:{display:true,text:'淨值',color:'#e8833a'},ticks:{color:'#e8833a',callback:v=>v.toLocaleString('en-US')}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{footer:it=>{const x=A[it[0].dataIndex];return[x.fx!=null?'匯率 '+(+x.fx).toFixed(2):'',x.adj?'有人為調整':''].filter(Boolean)},title:it=>A[it[0].dataIndex].d,label:i=>`${i.dataset.label} ${f1(i.parsed.y)} 萬`}}}}});perfRender()}
 // ---------- 績效比較：淨值／總值（時間加權，排除人為調整）vs 參考指標 ----------
+// 台股參考指標：快照日當天的收盤還沒進 build 資料時，用即時報價的當日漲跌（現價 ÷ 昨收）接在最後一筆收盤後面
+function liveTW(k,d,rd){if(rd>=d)return null;const q=QQ&&QQ[ysym(k)];if(!q||q.error||!q.price||!q.prev||!q.time)return null;const t=new Date(q.time*1000+8*36e5).toISOString().slice(0,10);return t==d?q.price/q.prev:null}
 function perfData(){const R0=DATA&&DATA.ref,S=[...SNL].sort((a,b)=>a.d<b.d?-1:1);if(!R0||!R0.d||S.length<2)return null;
 let v=1;const IN=S.map((x,j)=>{if(j&&!x.adj&&S[j-1].n>0)v*=x.n/S[j-1].n;return v});
 // 對齊快照當下看得到的價格：台股取快照當天（還沒有就往前）的收盤；美股快照時（台北下午）還沒開盤，取快照日「之前」最近的收盤，
 // 美元價＝ref 台幣價 ÷ 同列匯率，再乘上快照記下的匯率（沒記就用 ref 匯率），跟淨值用同一個匯率
 const idx=lt=>{let p=-1;return S.map(x=>{while(p+1<R0.d.length&&(lt?R0.d[p+1]<x.d:R0.d[p+1]<=x.d))p++;return p})},atT=idx(0),atU=idx(1);
-const O=$('pfo').checked&&!!R0.FX,FX=R0.FX,ref=k=>{const a=R0[k];if(!a)return null;const us=!/^\d/.test(k),at=us?atU:atT,g=j=>{for(let q=at[j];q>=0;q--){if(a[q]==null)continue;if(!us)return a[q];if(!FX)return a[q];if(!FX[q])continue;const usd=a[q]/FX[q];return O?usd:usd*(+S[j].fx||FX[q])}return null},b=g(0);return b?S.map((_,j)=>{const v=g(j);return v?v/b:null}):null};
+const O=$('pfo').checked&&!!R0.FX,FX=R0.FX,ref=k=>{const a=R0[k];if(!a)return null;const us=!/^\d/.test(k),at=us?atU:atT,g=j=>{for(let q=at[j];q>=0;q--){if(a[q]==null)continue;if(!us){const lv=liveTW(k,S[j].d,R0.d[q]);return lv?a[q]*lv:a[q]}if(!FX)return a[q];if(!FX[q])continue;const usd=a[q]/FX[q];return O?usd:usd*(+S[j].fx||FX[q])}return null},b=g(0);return b?S.map((_,j)=>{const v=g(j);return v?v/b:null}):null};
 const WK=new Map();S.forEach((x,j)=>{const z=new Date(x.d+'T00:00');z.setDate(z.getDate()-(z.getDay()+6)%7);WK.set(z.toDateString(),j)});const ix=S.length<=120?S.map((_,j)=>j):[...WK.values()];
 const M=$('pfx').checked,Y=v=>v==null?null:M?+v.toFixed(4):+((v-1)*100).toFixed(2),F=v=>M?v.toFixed(1)+' 倍':(v>=0?'+':'')+v.toFixed(1)+'%';
 const NC=(()=>{try{return getComputedStyle(document.body).color||'#000'}catch(e){return'#000'}})(),ds=[{label:'淨值',data:ix.map(j=>Y(IN[j])),borderColor:NC,backgroundColor:NC,borderWidth:4,order:0}];

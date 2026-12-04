@@ -51,6 +51,18 @@ def fetch(symbols, start, adjusted):
         time.sleep(30)
     return None
 
+def fetch_grouped(symbols, start, adjusted):
+    # 台股（.TW）和其他（美股、匯率）分開下載再依日期合併：不同時區的標的混在同一次下載，
+    # Yahoo/yfinance 偶爾會漏掉或錯置台股最近一天的收盤（2026-12-03 的 0050 就整天不見）
+    groups = [[s for s in symbols if s.endswith('.TW')], [s for s in symbols if not s.endswith('.TW')]]
+    parts = []
+    for g in [g for g in groups if g]:
+        d = fetch(g, start, adjusted)
+        if d is None:
+            return None
+        parts.append(d)
+    return pd.concat(parts, axis=1).sort_index()[symbols]
+
 def cached(name, symbols, adjusted, required=True):
     path = DATA_DIR / f'{name}.csv'
     old = pd.read_csv(path, index_col=0, parse_dates=True) if path.exists() else None
@@ -58,7 +70,7 @@ def cached(name, symbols, adjusted, required=True):
     full = (old is None or list(old.columns) != symbols or os.environ.get('FULL') == '1'
             or (TODAY - last_full).days >= FULL_EVERY_DAYS)
     start = '2000-01-01' if full else (old.index.max() - pd.Timedelta(days=OVERLAP_DAYS)).strftime('%Y-%m-%d')
-    new = fetch(symbols, start, adjusted)
+    new = fetch_grouped(symbols, start, adjusted)
     if new is None:
         if old is not None:
             print(f'{name}：這次抓不到新資料，沿用快取（到 {old.index.max():%Y-%m-%d}）')
@@ -118,6 +130,16 @@ removed = int(df['USDTWD'].notna().sum() - fx.notna().sum())
 if removed:
     print(f'USDTWD 剔除 {removed} 個異常點')
 df['USDTWD'] = fx
+
+# 各標的真正有收盤價的最後一天（要在補值之前算，不然每一檔都會變成同一天）
+asof = {k: df[k].last_valid_index().date().isoformat() for k in TICKERS}
+# 台股平日缺價檢查：前後都有台股收盤、中間卻是空的，多半是 Yahoo 漏資料（不是假日）
+for col in [k for k, v in TICKERS.items() if v.endswith('.TW')]:
+    s = df[col]
+    last = s.last_valid_index()
+    gaps = [d for d in s.index[-15:] if pd.isna(s[d]) and d < last and d.weekday() < 5 and pd.notna(df['USDTWD'].get(d))]
+    if gaps:
+        print(f'注意：{col} 在 {", ".join(f"{d:%Y-%m-%d}" for d in gaps)} 沒有收盤價（可能是 Yahoo 漏資料或台股休市），會用前一天補上')
 
 # 假日或缺值：用前幾天最後一筆有效價格補上（最多往前 10 天）
 df = df.ffill(limit=10)
@@ -192,7 +214,6 @@ except Exception as e:
     print('參考指標每日資料失敗，績效比較圖不顯示：', e)
 
 rows = [[d.strftime('%Y-%m')] + [round(float(x), 4) for x in r] for d, r in zip(m.index, m.values)]
-asof = {k: df[k].last_valid_index().date().isoformat() for k in TICKERS}
 payload = {'names': NAMES, 'rows': rows, 'updated': dt.date.today().isoformat(), 'asof': asof,
            'source': 'Yahoo Finance（yfinance，已還原股息與分割）', 'divVT': div_vt, 'ref': ref_daily, 'proxyNote': '；'.join(proxy_note),
            'ccy': ['TWD' if v.endswith('.TW') else 'USD' for k, v in TICKERS.items() if k != 'USDTWD']}
