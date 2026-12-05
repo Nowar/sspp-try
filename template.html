@@ -111,9 +111,9 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div id="bcls" style="margin-top:6px;font-size:13px"></div>
 <div class="sum" id="dbsum" style="margin-top:6px"></div>
 <details id="cdet" open style="margin-top:12px;border-top:1px solid var(--bd);padding-top:4px"><summary>現金池 <span class="sum" id="cpool" style="font-weight:400"></span></summary><div id="wcash"></div></details>
-<details id="pdet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>待付款（排除統計）</summary><div style="margin-top:6px"><div class="row" style="margin:4px 0 0"><label>台幣現金</label></div><div class="cgrid" style="grid-template-columns:1fr 1fr"><div>Dawho<input type="text" class="numb" id="cs_dawho" inputmode="numeric" autocomplete="off" placeholder="元"></div><div>其他<input type="text" class="numb" id="cs_other" inputmode="numeric" autocomplete="off" placeholder="元"></div></div></div></details>
-<details id="adet2" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有標的</summary><div id="wa" style="margin-top:8px"></div></details>
-<details id="ldet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有負債</summary>
+<details id="pdet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>待付款（排除統計） <span class="sum" id="psum" style="font-weight:400"></span></summary><div style="margin-top:6px"><div class="row" style="margin:4px 0 0"><label>台幣現金</label></div><div class="cgrid" style="grid-template-columns:1fr 1fr"><div>Dawho<input type="text" class="numb" id="cs_dawho" inputmode="numeric" autocomplete="off" placeholder="元"></div><div>其他<input type="text" class="numb" id="cs_other" inputmode="numeric" autocomplete="off" placeholder="元"></div></div></div></details>
+<details id="adet2" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有標的 <span class="sum" id="hsum" style="font-weight:400"></span></summary><div id="wa" style="margin-top:8px"></div></details>
+<details id="ldet" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:4px"><summary>持有負債 <span class="sum" id="lsum" style="font-weight:400"></span></summary>
 <div class="note" style="margin:0 0 4px">只存在你的瀏覽器；登入雲端同步時會跟其他設定一起加密同步，不會出現在公開的 repo。以本息平均攤還、固定利率、每月同一天繳款估算；寬限期內只繳利息、本金不變。提前還本會在該日期之後的第一期之前扣掉本金，之後依你選的方式重算月付或期數；未來日期的還本會計入預計還清時間，但不影響目前餘額。</div>
 <div style="margin-top:10px"><b>信貸</b><div class="lng">
 <div>本金（萬）<input type="number" id="ln1p" min="0" step="any" inputmode="decimal"></div><div>起始日<input type="date" id="ln1d"></div>
@@ -241,6 +241,7 @@ function vis(){}
 function showB(){const{w,tot}=wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0);
 const TG=tot+Math.max(0,-PL);{const L=allLoans(),debt=L.reduce((s,o)=>s+o.x.b,0)/1e4;$('sa').innerHTML=`總值 <b>${fm(TG)}</b>`+(L.length?`｜淨值 <b>${fm(TG-debt)}</b><span class="sum">（負債 ${fm(debt)}）</span>`:'')}
 const wG=a.map((x,i)=>ISC(N[i])||!(TG>0)?0:x/TG);if(ci>=0&&TG>0)wG[ci]=Math.max(0,PL)/TG;
+{const B=v=>`≈ <b style="color:var(--tx)">${fm(v)}</b>`,pd=(NUM('cs_dawho')+NUM('cs_other'))/1e4,hv=N.reduce((s,n,i)=>s+(ISC(n)?0:a[i]),0),lv=[1,2].reduce((s,i)=>{const x=loanBal(i);return s+(x?x.b:0)},0)/1e4;$('psum').innerHTML=pd?B(pd):'';$('hsum').innerHTML=B(hv);$('lsum').innerHTML=lv?B(lv):''}
 $('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?' <span class="bad">現金池是負的</span>':'');
 {const w=wG,c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
 drawAlloc(a);if(CURTAB=='W')wwRender()}
