@@ -340,7 +340,7 @@ const ORD=['CASH','USDCASH','GOVT','STIP','TIP','GLDM','VT','009826','00646','VX
 const CMAP={VT:'#1f4e8c','009826':'#1f4e8c','00646':'#4a8fd6',VXUS:'#6aaee8'};  // VT 與 009826 同為全球大盤，用同一個藍
 const COL=i=>{if(CMAP[N[i]])return CMAP[N[i]];if(N[i]=='CASH')return'#9e9e9e';if(N[i]=='USDCASH')return'#c9c9c9';if(TWS.has(N[i])){const P=['#6c3483','#a569bd','#d2b4de','#4a235a'],k=N.slice(0,i).filter(n=>TWS.has(n)).length;return P[k%P.length]}const c=CLS(N[i]),k=N.slice(0,i).filter(n=>CLS(n)==c&&!TWS.has(n)).length,L=SHADE[c];return L[k%L.length]};
 // 圓環的類別順序：股 → 債 → 金 → 現金池 → 台（台灣接回股票，合起來是全球股票曝險）
-const GK=i=>i<0||ISC(N[i])?'現金':N[i]=='0050'||N[i]=='0050F'||N[i]=='2454'?'台':{'股票':'股','債券':'債','黃金':'金'}[CLS(N[i])],GL=['股','債','金','現金','台'],GC=[CCOL['股票'],CCOL['債券'],CCOL['黃金'],'#9e9e9e','#7d3c98'];
+const GK=i=>i<0||ISC(N[i])?'現金':N[i]=='0050'||N[i]=='0050F'||N[i]=='2454'?'台':{'股票':'股','債券':'債','黃金':'金'}[CLS(N[i])],GL=['台','股','債','金','現金'],GC=['#7d3c98',CCOL['股票'],CCOL['債券'],CCOL['黃金'],'#9e9e9e'];
 // 顯示用的項目：台幣＋美元現金合併成一個現金池（負的互抵）
 function poolItems(a){const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0),IT=[...N.keys()].filter(i=>!ISC(N[i])&&a[i]>1e-9).map(i=>({i,v:a[i],t:SN(i),c:COL(i),g:GK(i)}));
 if(PL>1e-9)IT.push({i:-1,v:PL,t:'現金池',c:'#9e9e9e',g:'現金'});return IT.sort((x,y)=>GL.indexOf(x.g)-GL.indexOf(y.g)||(x.i<0?-1:OI(x.i))-(y.i<0?-1:OI(y.i)))}
