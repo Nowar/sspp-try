@@ -165,7 +165,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="sum" id="qsum" style="margin:6px 0 2px;font-size:15px"></div><div class="sum" id="qnet" style="margin:0 0 4px;font-size:14px"></div>
 <div class="tw"><table id="qt"></table></div>
 <div class="note" id="qmsg"></div>
-<div class="note">報價來自 Yahoo：美股接近即時，台股可能延遲數分鐘到 20 分鐘。市值依持有股數與即時匯率換算成台幣；各列損益以前一交易日收盤與匯率為基準；上方「盤中變動」只加總灰底（盤中）且有持有的標的。全部標的依代號排序，沒持有的顯示「未持有」。開著這個分頁時每 5 分鐘自動更新，要更快請按「更新」。灰底＝目前正在盤中。美股盤前（美東 04:00–09:30）或盤後（16:00–20:00）有成交時，價格下方會多一行小字，只供參考，不計入市值與淨值。</div></div>
+<div class="note">報價來自 Yahoo：美股接近即時，台股可能延遲數分鐘到 20 分鐘。市值依持有股數與即時匯率換算成台幣；各列損益以前一交易日收盤與匯率為基準；上方「盤中變動」只加總灰底（盤中）且有持有的標的。全部標的依代號排序，沒持有的顯示「未持有」。開著這個分頁時每 5 分鐘自動更新，要更快請按「更新」。灰底＝目前正在盤中。美股盤前（美東 04:00–09:30）、盤後（16:00–20:00）或夜盤（20:00–隔天 04:00，週日到週四晚上）有成交時，價格下方會多一行小字，只供參考，不計入市值與淨值。</div></div>
 
 </section>
 <section id="tabW" style="display:none">
@@ -369,7 +369,7 @@ m=(+P.hour%24)*60+ +P.minute;if(P.weekday=='Sat'||P.weekday=='Sun')return false;
 return q.tz=='Asia/Taipei'?m>=540&&m<810:q.tz=='America/New_York'?m>=570&&m<960:false}
 // 美股盤前／盤後最新成交（只顯示，不計入市值），漲跌以最近一次正規收盤價為基準
 const qExt=q=>{const e=q.ext;if(!e||e.price==null||!q.price)return'';const c=e.price-q.price,k=c>0?'up':c<0?'dn':'';
-return `<div class="${k}" style="font-size:11px;white-space:nowrap">${e.session=='pre'?'盤前':'盤後'} ${e.price.toFixed(2)} ${c>=0?'+':''}${(c/q.price*100).toFixed(2)}% ${qTime({time:e.time})}</div>`};
+return `<div class="${k}" style="font-size:11px;white-space:nowrap">${{pre:'盤前',post:'盤後',night:'夜盤'}[e.session]||'盤後'} ${e.price.toFixed(2)} ${c>=0?'+':''}${(c/q.price*100).toFixed(2)}% ${qTime({time:e.time})}</div>`};
 const qTime=q=>{const d=new Date(q.time*1000),n=new Date(),p=x=>String(x).padStart(2,'0'),hm=`${p(d.getHours())}:${p(d.getMinutes())}`;return d.toDateString()==n.toDateString()?hm:`${p(d.getMonth()+1)}/${p(d.getDate())} ${hm}`};
 let QTV=null;
 // 貸款目前本金餘額：寬限期只繳息；之後以剩餘期數本息平均攤還
