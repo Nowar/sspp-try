@@ -184,7 +184,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="warn" id="ww_msg" style="display:none;margin:8px 0 0"></div>
 <div class="row" style="margin-top:6px"><span class="note" id="ww_hint" style="margin:0"></span><button id="ww_q" class="btn2" style="flex:none">更新報價</button></div></div>
 <div class="card" id="ww_card" style="display:none"><div id="ww_out"></div>
-<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。提領金額從現金領走（已經花掉的話橫桿放 0），這裡算出把現金補回目標比例要多少錢。提領規則：目前股票佔比 < 70% 一律賣債券（GOVT）；≥ 70% 賣股票（VT／009826）；唯一例外（保護崩盤）：若股票 ≥ 70% 但 VT 距 52 週高點已跌逾 10%，只要債券佔比還在 25% 以上，仍暫時改賣債券。股數無條件進位，確保現金補足。賣完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價；VT 52 週高點留空時自動從報價或歷史收盤推算，也可手動覆寫。</div>
+<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。提領金額從現金領走（已經花掉的話橫桿放 0），這裡算出把現金補回目標比例要多少錢。提領規則：目前股票佔比 < 目標股票比例一律賣債券（GOVT）；≥ 目標股票比例賣股票（VT／009826）；唯一例外（保護崩盤）：若股票 ≥ 目標股票比例但 VT 距 52 週高點已跌逾 10%，只要債券佔比還在 25% 以上，仍暫時改賣債券。股數無條件進位，確保現金補足。賣完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價；VT 52 週高點留空時自動從報價或歷史收盤推算，也可手動覆寫。</div>
 <div class="note" id="ww_n4">目前持有依類別加總（股票含 0050、00646 等全部股票部位）。提領（或投入）後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然維持目標。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
 </section>
 <input type="hidden" id="u0050f" value="1"><div class="sub" id="src"></div>
@@ -485,13 +485,13 @@ function wwOne(o,cur,ps,W,yn,ys,fm,inv){const C=['股票','債券','現金'],SB=
 const inf=t=>{const i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null);return{t,i,px,live,hold:NUM('sh_'+t)||0,pr:(UD(i)?'US$ '+(px/LFX).toFixed(2):'NT$ '+px.toFixed(2))+`<span class="sum"> ${live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[t]?' '+DATA.asof[t].slice(5).replace('-','/'):'')}</span>`}};
 if(SB.some(c=>!N.includes(TK[c]))){o.innerHTML='<div class="note">找不到 VT 或 GOVT 的價格資料</div>';return}
 const ex={};SB.forEach(c=>ex[c]=cur[c]-tg[c]*T);
-const stR=T0>0?cur['股票']/T0:0,bdR=T0>0?cur['債券']/T0:0,vh=vtHigh52(),vtCrash=!!(vh&&vh.dd>0.10+1e-12),bdOk=bdR>=0.25-1e-12;
+const stR=T0>0?cur['股票']/T0:0,bdR=T0>0?cur['債券']/T0:0,stTg=tg['股票'],stTgS=+(stTg*100).toFixed(2)+'%',vh=vtHigh52(),vtCrash=!!(vh&&vh.dd>0.10+1e-12),bdOk=bdR>=0.25-1e-12;
 let sd,why='',crashEx=false;
 if(inv){sd=ex['股票']<=ex['債券']?'股票':'債券'}
-else if(stR<0.70-1e-12){sd='債券';why=`目前股票佔比 ${(stR*100).toFixed(1)}%（< 70%），依規則一律賣債券。`}
-else if(vtCrash&&bdOk){sd='債券';crashEx=true;why=`觸發保護崩盤例外：目前股票佔比 ${(stR*100).toFixed(1)}%（≥ 70%），但 VT 現價 US$ ${vh.now.toFixed(2)} 距 52 週高點 US$ ${vh.hi.toFixed(2)}（${vh.src}）已跌 ${(vh.dd*100).toFixed(1)}%（逾 10%），且債券佔比 ${(bdR*100).toFixed(1)}%（≥ 25%），暫時改賣債券。`}
-else if(vtCrash){sd='股票';why=`目前股票佔比 ${(stR*100).toFixed(1)}%（≥ 70%）；雖 VT 距 52 週高點 US$ ${vh.hi.toFixed(2)}（${vh.src}）已跌 ${(vh.dd*100).toFixed(1)}%（逾 10%），但債券佔比 ${(bdR*100).toFixed(1)}% 已低於 25%，依規則改賣股票。`}
-else{sd='股票';why=`目前股票佔比 ${(stR*100).toFixed(1)}%（≥ 70%）`+(vh?`，且 VT 現價 US$ ${vh.now.toFixed(2)} 距 52 週高點 US$ ${vh.hi.toFixed(2)}（${vh.src}）跌 ${(vh.dd*100).toFixed(1)}%（未逾 10%）`:'')+'，依規則賣股票。'}
+else if(stR<stTg-1e-12){sd='債券';why=`目前股票佔比 ${(stR*100).toFixed(1)}%（< 目標 ${stTgS}），依規則一律賣債券。`}
+else if(vtCrash&&bdOk){sd='債券';crashEx=true;why=`觸發保護崩盤例外：目前股票佔比 ${(stR*100).toFixed(1)}%（≥ 目標 ${stTgS}），但 VT 現價 US$ ${vh.now.toFixed(2)} 距 52 週高點 US$ ${vh.hi.toFixed(2)}（${vh.src}）已跌 ${(vh.dd*100).toFixed(1)}%（逾 10%），且債券佔比 ${(bdR*100).toFixed(1)}%（≥ 25%），暫時改賣債券。`}
+else if(vtCrash){sd='股票';why=`目前股票佔比 ${(stR*100).toFixed(1)}%（≥ 目標 ${stTgS}）；雖 VT 距 52 週高點 US$ ${vh.hi.toFixed(2)}（${vh.src}）已跌 ${(vh.dd*100).toFixed(1)}%（逾 10%），但債券佔比 ${(bdR*100).toFixed(1)}% 已低於 25%，依規則改賣股票。`}
+else{sd='股票';why=`目前股票佔比 ${(stR*100).toFixed(1)}%（≥ 目標 ${stTgS}）`+(vh?`，且 VT 現價 US$ ${vh.now.toFixed(2)} 距 52 週高點 US$ ${vh.hi.toFixed(2)}（${vh.src}）跌 ${(vh.dd*100).toFixed(1)}%（未逾 10%）`:'')+'，依規則賣股票。'}
 const ot=sd=='股票'?'債券':'股票',r=inf(TK[sd]);
 const RF=Math.max(0,inv?cc-tg['現金']*T:tg['現金']*T-cc),n=RF>0?(inv?Math.floor(RF*1e4/r.px):Math.ceil(RF*1e4/r.px)):0,amt=n*r.px/1e4,af={...cur,現金:cc};af[sd]+=inv?amt:-amt;af['現金']+=inv?-amt:amt;const VB=inv?'買':'賣';
 const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',pp=x=>(x*100).toFixed(1),thr=c=>Math.min(.05,.25*tg[c]),dev=c=>T>0?af[c]/T-tg[c]:0,trig=SB.filter(c=>Math.abs(dev(c))>thr(c)+1e-12),ex2=(c,v)=>`${c}${v>=0?'多 '+yn(v):'少 '+yn(-v)}`;
