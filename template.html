@@ -445,17 +445,17 @@ const HASG=()=>N.some(n=>CLS(n)=='黃金'&&NUM('sh_'+n)!=0);
 // ---------- 小計算機：點現金輸入格跳出，可以加減乘除，按「確定」填回 ----------
 let CE=null,CX='';
 const calcEval=x=>{const t=x.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!t.trim())return 0;if(!/^[\d.+\-*/() ]+$/.test(t))return NaN;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?v:NaN}catch(e){return NaN}};
-function calcShow(){const v=calcEval(CX),d=CE&&CE.classList.contains('dec');$('calce').textContent=CX||'0';$('calcr').textContent=isNaN(v)?'…':'= '+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d?2:0})}
-function calcOpen(e){CE=e;CX=String(e.value).replace(/,/g,'').replace(/^-/,'−');const lb=e.parentElement&&e.parentElement.firstChild;$('calct').textContent=(lb&&lb.nodeType==3?lb.textContent.trim():'')+(e.classList.contains('dec')?'（美元）':'（元）');$('calc').style.display='block';calcShow()}
+function calcShow(){let v=calcEval(CX);const d=CE&&CE.classList.contains('dec');if(CE&&CE.classList.contains('numc')&&v<0)v=0;$('calce').textContent=CX||'0';$('calcr').textContent=isNaN(v)?'…':'= '+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d?2:0})}
+function calcOpen(e){CE=e;CX=String(e.value).replace(/,/g,'').replace(/^-/,'−');const nc=e.classList.contains('numc'),lb=nc?(e.closest('.row')&&e.closest('.row').querySelector('label')||{}).firstChild:e.parentElement&&e.parentElement.firstChild;$('calct').textContent=(lb&&lb.nodeType==3?lb.textContent.trim():'')+(nc?'':e.classList.contains('dec')?'（美元）':'（元）');$('calc').style.display='block';calcShow()}
 function calcClose(){$('calc').style.display='none';CE=null}
 function calcKey(k){if(!CE)return;if(k=='C')CX='';else if(k=='⌫')CX=CX.slice(0,-1);else if(k=='取消'){calcClose();return}
-else if(k=='確定'||k=='='){const v=calcEval(CX);if(isNaN(v))return;const d=CE.classList.contains('dec'),r=d?Math.round(v*100)/100:Math.round(v);if(k=='='){CX=String(r).replace(/^-/,'−');calcShow();return}
+else if(k=='確定'||k=='='){const v=calcEval(CX);if(isNaN(v))return;const d=CE.classList.contains('dec'),r0=d?Math.round(v*100)/100:Math.round(v),r=CE.classList.contains('numc')?Math.max(0,r0):r0;if(k=='='){CX=String(r).replace(/^-/,'−');calcShow();return}
 CE.value=String(r);CE.dispatchEvent(new Event('input'));calcClose();return}
 else CX+=k;calcShow()}
 function calcInit(){const K=['C','⌫','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','取消','確定'];
 $('calck').innerHTML=K.map(k=>`<button data-k="${k}" class="${/[÷×−+=()]/.test(k)?'op':k=='確定'?'ok':''}"${k=='確定'?' style="grid-column:span 3"':''}>${k}</button>`).join('');
 $('calck').querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.preventDefault();calcKey(b.dataset.k)});
-document.querySelectorAll('input.numb').forEach(e=>{e.setAttribute('inputmode','none');e.addEventListener('click',()=>calcOpen(e))})}
+document.querySelectorAll('input.numb,input.numc').forEach(e=>{e.setAttribute('inputmode','none');e.addEventListener('click',()=>calcOpen(e))})}
 // ---------- 提領試算 ----------
 const WFR=5;  // 單筆買賣未達 5 萬不調整（摩擦成本 > 0.2%）
 // 股票可以用 VT 或 009826 二選一：各自要幾股；賣的時候持股不夠，列出兩檔合起來的賣法
