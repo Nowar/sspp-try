@@ -173,7 +173,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div><div class="sum">類型</div><select id="ww_inv" style="width:100%"><option value="0" selected>提領</option><option value="1">投入</option></select></div>
 <div><div class="sum">方式</div><select id="ww_mode" style="width:100%"><option value="one" selected>單邊</option><option value="all">全部</option></select></div>
 <div id="rww_per"><div class="sum" id="ww_perl">提領頻率</div><select id="ww_per" style="width:100%"><option value="1">每月</option><option value="3">每季</option><option value="6">每半年</option><option value="12" selected>每年</option></select></div></div>
-<div class="sl" style="margin:4px 0 8px"><div class="row"><label><span id="ww_amtl">提領金額</span><div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="0" max="120" step="any" value="50"></div>
+<div class="sl" style="margin:4px 0 8px"><div class="row"><label><span id="ww_amtl">提領金額</span><div class="sum" id="ww_rate"></div></label><b id="ww_amtv" style="white-space:nowrap"></b></div><input type="range" id="ww_amt" min="0" max="240" step="any" value="50"></div>
 <div class="sum" id="ww_div" style="margin:-2px 0 8px"></div>
 <div class="sum" id="ww_hist" style="margin:-2px 0 8px"></div>
 <div class="row"><label>股票 %<div class="sum" id="ww_sth"></div></label><input type="number" id="ww_st" min="0" max="100" step="any" inputmode="decimal"></div>
@@ -502,7 +502,7 @@ const raw=CI.map(c=>$(ID[c]).value.trim()),bl=raw.map((v,j)=>v===''?j:-1).filter
 let warn='';const r1=x=>+x.toFixed(2);
 if(bl.length==1){p[bl[0]]=100-sv;$(ID[CI[bl[0]]]).placeholder='自動 '+r1(100-sv);if(100-sv<-1e-9)warn=`其他${CW[CI.length-1]}格加總 ${r1(sv)}%，已超過 100%`}
 else if(Math.abs(sv-100)>1e-9)warn=`${CW[CI.length]}格加總 ${r1(sv)}%，不等於 100%`+(bl.length>1?'（可以留一格空白自動補）':'');
-{const a=$('ww_amt'),sp=INV?10:(+$('ww_per').value||12),o=+a.dataset.pm,v=+a.value||0;a.max=10*sp;a.step=+(0.5*sp).toFixed(2);if(o&&o!=sp)a.value=+(v*sp/o).toFixed(2);a.dataset.pm=sp}
+{const a=$('ww_amt'),sp=INV?10:(+$('ww_per').value||12),o=+a.dataset.pm,v=+a.value||0;a.max=(INV?10:20)*sp;a.step=+(0.5*sp).toFixed(2);if(o&&o!=sp)a.value=+(v*sp/o).toFixed(2);a.dataset.pm=sp}
 const W=+(+$('ww_amt').value||0).toFixed(2),PM=+$('ww_per').value||12,PN={1:'月',3:'季',6:'半年',12:'年'},PK=12/PM;$('ww_amtv').innerHTML=W+' 萬'+(T>0?`<span style="color:var(--b)">｜${INV?'佔既有配置 '+(W/T*100).toFixed(1)+'%':'年化 '+(W*PK/T*100).toFixed(1)+'%'}</span>`:'');
 $('ww_rate').textContent=INV?'':T>0?`每${PN[PM]} ${W} 萬`+(PK>1?` × ${PK}`:'')+` ÷ ${TL} ${fm(T)}`:'';
 {const t=new Date(),p2=x=>String(x).padStart(2,'0'),iso=x=>`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`,td=iso(t),sum=m=>{const s0=iso(new Date(t.getFullYear(),t.getMonth()-m,t.getDate()));return DV.filter(r=>r.d>s0&&r.d<=td).reduce((s,r)=>s+r.a,0)},n0=x=>Math.round(x).toLocaleString('en-US');
@@ -574,7 +574,7 @@ h+=`<div class="meta" style="margin-top:6pt">目前配置（內環：類別；�
 else h+='<div class="note">沒有持股</div>';
 const P=perfData();
 h+=`<div class="meta" style="margin-top:6pt">績效比較（${$('pfo').checked?'參考指標原幣':'台幣計價'}、含息；${P?P.M?'倍數':'%':''}）</div>`;
-if(P)h+=`<img src="${IMG(1000,380,{type:'line',data:{labels:P.labels,datasets:P.ds.map(d=>({...d,borderWidth:d.order?2:5,...(d.order?{}:{borderColor:'#000',backgroundColor:'#000'})}))},options:{scales:{x:{ticks:{...TK,maxTicksLimit:10,maxRotation:0},grid:GR},y:{grace:'5%',ticks:{...TK,precision:1,callback:v=>P.M?v.toFixed(1):v.toFixed(1)+'%'},grid:GR}},layout:{padding:{right:P.pad(22)}},plugins:{legend:{...LG,labels:{...LG.labels,sort:PFS}}}},plugins:[P.lab(22)]})}">`;
+if(P)h+=`<img src="${IMG(1000,380,{type:'line',data:{labels:P.labels,datasets:P.ds.map(d=>({...d,borderWidth:d.order?2:5,...(d.order?{}:{borderColor:'#000',backgroundColor:'#000'})}))},options:{scales:{x:{ticks:{...TK,maxTicksLimit:10,maxRotation:0},grid:GR},y:{grace:'5%',ticks:{...TK,precision:1,callback:v=>P.M?v.toFixed(1):v.toFixed(1)+'%'},grid:GR}},layout:{padding:{right:P.pad(22)}},plugins:{legend:{...LG,labels:{...LG.labels,sort:PFS}}}},plugins:[zeroLine(P.M,'rgba(0,0,0,.35)',3),P.lab(22)]})}">`;
 else h+='<div class="note">變化紀錄不足兩筆，或還沒有參考指標資料</div>';
 h=H0.slice(0,i0)+h+'<div class="pbr"></div>'+H0.slice(i0)}
 const alive=[...DV].sort((a,b)=>a.d<b.d?1:-1);
@@ -647,8 +647,10 @@ const na=S.filter((x,j)=>j&&x.adj).length;
 const lab=fs=>({id:'pfend',afterDatasetsDraw(ch){const d=ch.data.datasets[0],m=ch.getDatasetMeta(0);if(m.hidden)return;let j=d.data.length-1;while(j>=0&&d.data[j]==null)j--;if(j<0)return;const e=m.data[j],x=ch.ctx;x.save();x.font=`bold ${fs}px sans-serif`;x.fillStyle=d.borderColor;x.textAlign='left';x.textBaseline='middle';x.fillText(F(d.data[j]),e.x+6,e.y);x.restore()}});
 const pad=fs=>{const d=ds[0].data;let j=d.length-1;while(j>=0&&d[j]==null)j--;if(j<0)return 8;const x=document.createElement('canvas').getContext('2d');x.font=`bold ${fs}px sans-serif`;return Math.ceil(x.measureText(F(d[j])).width)+10};
 return{S,ix,ds,M,F,lab,pad,labels:ix.map(j=>S[j].d.slice(5).replace('-','/')),note:`從 ${S[0].d} 起算（${M?'第一天＝1':'第一天＝0%'}）；${S.length<=120?'每一筆快照一個點':'紀錄超過 120 筆，每週取最後一筆'}。淨值是每筆快照的變化直接連乘，標成「人為調整」的那幾筆也照算。參考指標用還原股價（含息），${O?'VT、AOR、SPY 為美元原幣報酬（淨值仍是台幣）':$('pfo').checked?'這次建置沒有匯率資料，仍以台幣顯示':'美股換算成台幣'}，和淨值對齊快照當下的價格：台股取快照當天收盤（還沒有就用前一天），美股取快照日前一個交易日的收盤（台北下午美股還沒開盤），台幣換算用快照記下的匯率，資料到 ${R0.d[R0.d.length-1]}。`}}
+// 零軸淺橫線（%＝0、倍數＝1）
+const zeroLine=(M,col,w)=>({id:'pfzero',beforeDatasetsDraw(ch){const y=ch.scales.y,v=M?1:0;if(!y||v<y.min||v>y.max)return;const p=y.getPixelForValue(v),x=ch.ctx,a=ch.chartArea;x.save();x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a.left,p);x.lineTo(a.right,p);x.stroke();x.restore()}});
 function perfRender(){const P=perfData(),w=$('pfw');if(!P){w.style.display='none';return}w.style.display='';const{S,ix,ds,M,F}=P;
-mk('pfc',{type:'line',data:{labels:P.labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:P.pad(12)}},interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:7,maxRotation:0}},y:{grace:'5%',ticks:{precision:1,callback:v=>M?v.toFixed(1):v.toFixed(1)+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12,sort:PFS}},tooltip:{itemSort:(a,b)=>(b.parsed.y??-Infinity)-(a.parsed.y??-Infinity),callbacks:{title:it=>S[ix[it[0].dataIndex]].d,label:i=>`${i.dataset.label} ${F(i.parsed.y)}`}}}},plugins:[P.lab(12)]});}
+mk('pfc',{type:'line',data:{labels:P.labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:P.pad(12)}},interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:7,maxRotation:0}},y:{grace:'5%',ticks:{precision:1,callback:v=>M?v.toFixed(1):v.toFixed(1)+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12,sort:PFS}},tooltip:{itemSort:(a,b)=>(b.parsed.y??-Infinity)-(a.parsed.y??-Infinity),callbacks:{title:it=>S[ix[it[0].dataIndex]].d,label:i=>`${i.dataset.label} ${F(i.parsed.y)}`}}}},plugins:[zeroLine(M,'rgba(128,128,128,.6)',1.5),P.lab(12)]});}
 function save(){try{const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(!e.id.startsWith('dv'))o[e.id]=e.type=='checkbox'?(e.checked?'1':'0'):e.value});localStorage.setItem('pc4',JSON.stringify(o))}catch(e){}}
 const OLD=['GLDM','GOVT','VT','0050','00646','VXUS'];  // 舊版以位置編號存的欄位，轉成以代號存
 function restore(){try{$('ww_amt').dataset.pm=''}catch(e){}try{const o=JSON.parse(localStorage.getItem('pc4')||'{}');
