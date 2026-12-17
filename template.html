@@ -430,7 +430,7 @@ $('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b clas
 try{perfRender()}catch(e){}const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新於 ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`}
 catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
 // ---------- 現金分帳戶：台幣（元，整數）與美元（小數兩位）分開填，加總寫回 sh_CASH（萬）與 sh_USDCASH（美元） ----------
-const CSB=[['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_dawho','Dawho'],['cs_cathay','國泰'],['cs_ctbc','中信']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
+const CSB=[['cs_sinopac','永豐'],['cs_dawho','Dawho'],['cs_fubon','富邦'],['cs_cathay','國泰'],['cs_ctbc','中信']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
 function fmtDec(e){const v=String(e.value),ng=e.classList.contains('sg')&&/^\s*[-−]/.test(v);let t=v.replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'').slice(0,2);let[a,b]=t.split('.');a=a.replace(/^0+(?=\d)/,'');const f=(ng?'-':'')+(a?Number(a).toLocaleString('en-US'):(b!=null?'0':''))+(b!=null?'.'+b:'');if(f!==v){const pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/[^\d.]/g,'').length;e.value=f;let n=0,p=0;while(p<f.length&&n<before){if(/[\d.]/.test(f[p]))n++;p++}try{e.setSelectionRange(p,p)}catch(x){}}}
 function cashAgg(mig){const val=id=>$(id)?$(id).value.trim():'',two=(L,h,mult,dec)=>{const e=$(h);if(!e)return;const any=L.some(([id])=>val(id)!=='');
 if(!any&&mig){const o=NUM(h);if(o>0){const f=$(L[0][0]);f.value=dec?(Math.round(o*mult*100)/100).toString():String(Math.round(o*mult));dec?fmtDec(f):fmtNum(f)}else return}
