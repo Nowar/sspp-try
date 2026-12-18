@@ -6,14 +6,16 @@ import pandas as pd
 import yfinance as yf
 
 # 想換標的只改這裡。美元標的填美元價，0050 為台幣價，最後一項是匯率。
-TICKERS = {'GOVT': 'GOVT', 'VT': 'VT', '0050': '0050.TW', '009826': '009826.TW', '00646': '00646.TW', 'VXUS': 'VXUS', 'USDTWD': 'TWD=X'}
+TICKERS = {'GOVT': 'GOVT', '00865B': '00865B.TWO', 'VT': 'VT', '0050': '0050.TW', '009826': '009826.TW', '00646': '00646.TW', 'VXUS': 'VXUS', 'USDTWD': 'TWD=X'}
 # 上市太短的標的：上市前用替代標的（換成台幣）接上，並每年扣 extra 代表費用率與稅負差異
 # 009826 於 2026 年才上市，追蹤全球股票，上市前以 VT 代替；VT 內扣約 0.06%、009826 約 0.5~0.6%，
 # 加上台灣基金投資美股的股息預扣稅（約 0.6%/年），合計每年扣 1.1%
 # 單月漲跌超過 40% 不擋下的標的（個股波動本來就大）；分割斷層的自動修復仍然會執行
 CHECK_SKIP = set()
+# 台股代號：上市是 .TW、上櫃（櫃買）是 .TWO（00865B 在櫃買）
+is_tw = lambda s: s.endswith(('.TW', '.TWO'))
 PROXY = {'009826': ('VT', 0.011)}
-NAMES = ['GOVT 美公債', 'VT 全球股票', '0050 台股', '009826 全球股票(台幣)', '00646 美國S&P500', 'VXUS 美國以外股票']
+NAMES = ['GOVT 美公債', '00865B 短期公債', 'VT 全球股票', '0050 台股', '009826 全球股票(台幣)', '00646 美國S&P500', 'VXUS 美國以外股票']
 
 # ---------- 下載與本地快取 ----------
 # 每日收盤價存在 data/*.csv（GitHub Actions 會把它 commit 回 repo）。下次只抓最後一天前 20 天起的新資料，
@@ -54,7 +56,7 @@ def fetch(symbols, start, adjusted):
 def fetch_grouped(symbols, start, adjusted):
     # 台股（.TW）和其他（美股、匯率）分開下載再依日期合併：不同時區的標的混在同一次下載，
     # Yahoo/yfinance 偶爾會漏掉或錯置台股最近一天的收盤（2026-12-03 的 0050 就整天不見）
-    groups = [[s for s in symbols if s.endswith('.TW')], [s for s in symbols if not s.endswith('.TW')]]
+    groups = [[s for s in symbols if is_tw(s)], [s for s in symbols if not is_tw(s)]]
     parts = []
     for g in [g for g in groups if g]:
         d = fetch(g, start, adjusted)
@@ -134,7 +136,7 @@ df['USDTWD'] = fx
 # 各標的真正有收盤價的最後一天（要在補值之前算，不然每一檔都會變成同一天）
 asof = {k: df[k].last_valid_index().date().isoformat() for k in TICKERS}
 # 台股平日缺價檢查：前後都有台股收盤、中間卻是空的，多半是 Yahoo 漏資料（不是假日）
-for col in [k for k, v in TICKERS.items() if v.endswith('.TW')]:
+for col in [k for k, v in TICKERS.items() if is_tw(v)]:
     s = df[col]
     last = s.last_valid_index()
     gaps = [d for d in s.index[-15:] if pd.isna(s[d]) and d < last and d.weekday() < 5 and pd.notna(df['USDTWD'].get(d))]
@@ -150,7 +152,7 @@ for col, (src, extra) in PROXY.items():
     if real.empty:
         sys.exit(f'{col} 沒有任何資料')
     t0 = real.index[0]
-    tw = df[src] * (df['USDTWD'] if not TICKERS[src].endswith('.TW') else 1)
+    tw = df[src] * (df['USDTWD'] if not is_tw(TICKERS[src]) else 1)
     yrs = (t0 - df.index).days / 365.25
     synth = real.iloc[0] * tw / tw.loc[t0] * (1 + extra) ** yrs
     df.loc[df.index < t0, col] = synth[df.index < t0]
@@ -216,7 +218,7 @@ except Exception as e:
 rows = [[d.strftime('%Y-%m')] + [round(float(x), 4) for x in r] for d, r in zip(m.index, m.values)]
 payload = {'names': NAMES, 'rows': rows, 'updated': dt.date.today().isoformat(), 'asof': asof,
            'source': 'Yahoo Finance（yfinance，已還原股息與分割）', 'divVT': div_vt, 'ref': ref_daily, 'proxyNote': '；'.join(proxy_note),
-           'ccy': ['TWD' if v.endswith('.TW') else 'USD' for k, v in TICKERS.items() if k != 'USDTWD']}
+           'ccy': ['TWD' if is_tw(v) else 'USD' for k, v in TICKERS.items() if k != 'USDTWD']}
 print(f'{len(rows)} 個月：{rows[0][0]} ~ {rows[-1][0]}')
 print('首列', rows[0]); print('末列', rows[-1])
 

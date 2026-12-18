@@ -11,7 +11,7 @@ const ALLOW = ['https://nowar.github.io'];
 const OK = /^[A-Z0-9.=^-]{1,15}$/;   // 只接受正常的代號格式
 const MAX = 20;                       // 一次最多幾檔
 const UA = 'Mozilla/5.0';
-const isUS = s => !/\.TW$|=X$|^\^/.test(s);
+const isUS = s => !/\.TWO?$|=X$|^\^/.test(s);   // .TW 上市、.TWO 上櫃（如 00865B.TWO）都不是美股
 
 // 美股盤前盤後：另外抓一次含延長時段的分鐘線，取最後一筆成交；台股、匯率、指數沒有延長時段
 // 注意：Yahoo 的分鐘線只到美東 20:00，夜盤（20:00–04:00）不在裡面，夜盤另外用 quote 端點取（見下）

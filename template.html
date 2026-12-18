@@ -184,7 +184,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div class="warn" id="ww_msg" style="display:none;margin:8px 0 0"></div>
 <div class="row" style="margin-top:6px"><span class="note" id="ww_hint" style="margin:0"></span><button id="ww_q" class="btn2" style="flex:none">更新報價</button></div></div>
 <div class="card" id="ww_card" style="display:none"><div id="ww_out"></div>
-<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。提領金額從現金領走（已經花掉的話橫桿放 0），這裡算出把現金補回目標比例要多少錢。提領規則：目前股票佔比 < 目標股票比例一律賣債券（GOVT）；≥ 目標股票比例賣股票（VT／009826）；唯一例外（保護崩盤）：若股票 ≥ 目標股票比例但 VT 距 52 週高點已跌逾 10%，只要債券佔比還在 25% 以上，仍暫時改賣債券。股數無條件進位，確保現金補足。賣完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價；VT 52 週高點留空時自動從報價或歷史收盤推算，也可手動覆寫。</div>
+<div class="note" id="ww_n1"></div><div class="note" id="ww_n1w" style="display:none">只看股票、債券、現金（黃金不計入比例，也不動）。提領金額從現金領走（已經花掉的話橫桿放 0），這裡算出把現金補回目標比例要多少錢。提領規則：目前股票佔比 < 目標股票比例一律賣債券（GOVT／00865B）；≥ 目標股票比例賣股票（VT／009826）；唯一例外（保護崩盤）：若股票 ≥ 目標股票比例但 VT 距 52 週高點已跌逾 10%，只要債券佔比還在 25% 以上，仍暫時改賣債券。股數無條件進位，確保現金補足。賣完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價；VT 52 週高點留空時自動從報價或歷史收盤推算，也可手動覆寫。</div>
 <div class="note" id="ww_n4">目前持有依類別加總（股票含 0050、00646 等全部股票部位）。提領（或投入）後總值 × 目標比例 − 目前金額＝各類別要增減的金額，股票用 VT、債券用 GOVT 買賣；價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。單筆買賣金額未達 5 萬（摩擦成本會超過 0.2%）就這次不調整，它的差額改由其他有調整的項目依目標金額比例分攤，讓交易後的現金仍然維持目標。股數四捨五入到整股，所以交易後現金會和目標差一點點。</div></div>
 </section>
 <input type="hidden" id="u0050f" value="1"><div class="sub" id="src"></div>
@@ -334,12 +334,12 @@ async function vInit(){$('dvlogin').onclick=vLogin;$('dvcreate').onclick=vCreate
 let raw=null;try{raw=localStorage.getItem('pc4vk')}catch(e){}if(!raw)return;
 try{const k=await crypto.subtle.importKey('raw',b64d(raw),'AES-GCM',true,['encrypt','decrypt']),g=await ghGet();if(g)await vOpen(k,g)}catch(e){vMsg('自動登入失敗，請重新輸入通關密語')}}
 // ---------- 配置一覽圖 ----------
-const CLS=t=>ISC(t)?'現金':/^(GLD|GLDM|IAU)$/.test(t)?'黃金':/^(GOVT|IEF|TLT|BND|SHY|VGIT|STIP|TIP|SCHP|VTIP)$/.test(t)?'債券':'股票';
+const CLS=t=>ISC(t)?'現金':/^(GLD|GLDM|IAU)$/.test(t)?'黃金':/^(GOVT|00865B|IEF|TLT|BND|SHY|VGIT|STIP|TIP|SCHP|VTIP)$/.test(t)?'債券':'股票';
 const SHADE={'股票':['#1f4e8c','#2f6fb5','#4a8fd6','#6aaee8','#93c5ee','#163a66','#3d7cc9','#b3d8f5'],'債券':['#1e8449','#27ae60','#58d68d','#145a32'],'黃金':['#c99a06','#f1c40f','#f7dc6f','#9a7d0a']},CCOL={'股票':'#2f6fb5','債券':'#27ae60','黃金':'#f1c40f'};
 const TWS=new Set(['0050','0050F','2454']);  // 單一市場（台灣）集中風險較高，用紫色系
 // 配置圖的排列順序：現金 → 債券 → 黃金 → 全球大盤 → 其他股票 → 單一市場（紫色在最右）
-const ORD=['CASH','USDCASH','GOVT','STIP','TIP','GLDM','VT','009826','00646','VXUS','0050','0050F','2454'],OI=i=>{const k=ORD.indexOf(N[i]);return k<0?(TWS.has(N[i])?100:50):k};
-const CMAP={VT:'#1f4e8c','009826':'#1f4e8c','00646':'#4a8fd6',VXUS:'#6aaee8'};  // VT 與 009826 同為全球大盤，用同一個藍
+const ORD=['CASH','USDCASH','GOVT','00865B','STIP','TIP','GLDM','VT','009826','00646','VXUS','0050','0050F','2454'],OI=i=>{const k=ORD.indexOf(N[i]);return k<0?(TWS.has(N[i])?100:50):k};
+const CMAP={'00865B':'#58d68d',VT:'#1f4e8c','009826':'#1f4e8c','00646':'#4a8fd6',VXUS:'#6aaee8'};  // VT 與 009826 同為全球大盤，用同一個藍
 const COL=i=>{if(CMAP[N[i]])return CMAP[N[i]];if(N[i]=='CASH')return'#9e9e9e';if(N[i]=='USDCASH')return'#c9c9c9';if(TWS.has(N[i])){const P=['#6c3483','#a569bd','#d2b4de','#4a235a'],k=N.slice(0,i).filter(n=>TWS.has(n)).length;return P[k%P.length]}const c=CLS(N[i]),k=N.slice(0,i).filter(n=>CLS(n)==c&&!TWS.has(n)).length,L=SHADE[c];return L[k%L.length]};
 // 圓環的類別順序：股 → 債 → 金 → 現金池 → 台（台灣接回股票，合起來是全球股票曝險）
 const GK=i=>i<0||ISC(N[i])?'現金':N[i]=='0050'||N[i]=='0050F'||N[i]=='2454'?'台':{'股票':'股','債券':'債','黃金':'金'}[CLS(N[i])],GL=['台','股','債','金','現金'],GC=['#7d3c98',CCOL['股票'],CCOL['債券'],CCOL['黃金'],'#9e9e9e'];
@@ -361,7 +361,7 @@ mk('cvA',{type:'doughnut',data:{datasets:[{data:IT.map(x=>x.v),backgroundColor:I
 options:{...small,cutout:'28%',plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.dataset._t[i.dataIndex]} ${PC(i.parsed)}（${fm(i.parsed)}）`}}}},plugins:[lab]})}
 // ---------- 即時報價（透過 Cloudflare Worker 代理 Yahoo）----------
 const QURL='https://quote.whgu.workers.dev/';let QT=null;
-const ysym=t=>/^\d/.test(t)?t+'.TW':t;
+const ysym=t=>t=='00865B'?'00865B.TWO':/^\d/.test(t)?t+'.TW':t;  // 00865B 在櫃買（上櫃），Yahoo 代號是 .TWO
 // 是否盤中：優先用 Worker 回傳的正規交易時段；舊版 Worker 沒有時，用交易所時區的平日固定時段估計（不含假日）
 function qOpen(q){const now=Date.now()/1000;if(q.rs&&q.re)return now>=q.rs&&now<q.re;
 if(/=X$/.test(q.s)){const d=new Date().getUTCDay();return d>=1&&d<=5}
@@ -460,15 +460,15 @@ document.querySelectorAll('input.numb,input.numc').forEach(e=>{e.setAttribute('i
 // ---------- 提領試算 ----------
 const WFR=5;  // 單筆買賣未達 5 萬不調整（摩擦成本 > 0.2%）
 // 股票可以用 VT 或 009826 二選一：各自要幾股；賣的時候持股不夠，列出兩檔合起來的賣法
-const STK=['VT','009826'];
-function stkList(X,rnd){return STK.filter(t=>N.includes(t)).map(t=>{const i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null),n=rnd(Math.abs(X)*1e4/px);return{t,i,px,n,amt:n*px/1e4,hold:NUM('sh_'+t)||0,pr:(UD(i)?'US$ '+(px/LFX).toFixed(2):'NT$ '+px.toFixed(2))+(live?' 即時':' 收盤')}})}
-function stkCombo(X){const L=stkList(X,Math.ceil),f=n=>n.toLocaleString('en-US'),Y=Math.abs(X)*1e4;if(L.length<2||!L.some(o=>o.n>o.hold))return'';const tot=L.reduce((s,o)=>s+o.hold*o.px,0);
-if(tot<Y-1)return `VT＋009826 全部賣掉也只有 ${Math.round(tot).toLocaleString('en-US')} 元，不夠 ${Math.round(Y).toLocaleString('en-US')} 元；不足的部分要從其他股票（0050、00646 等）賣。`;
+const GRP={股票:['VT','009826'],債券:['GOVT','00865B']};  // 同類別可互換的標的（股數各自換算）
+function stkList(X,rnd,g){return (GRP[g||'股票']||[]).filter(t=>N.includes(t)).map(t=>{const i=N.indexOf(t),px=PX[i],q=QQ&&QQ[ysym(t)],live=!!(q&&!q.error&&q.price!=null),n=rnd(Math.abs(X)*1e4/px);return{t,i,px,n,amt:n*px/1e4,hold:NUM('sh_'+t)||0,pr:(UD(i)?'US$ '+(px/LFX).toFixed(2):'NT$ '+px.toFixed(2))+(live?' 即時':' 收盤')}})}
+function stkCombo(X,g){g=g||'股票';const L=stkList(X,Math.ceil,g),f=n=>n.toLocaleString('en-US'),Y=Math.abs(X)*1e4;if(L.length<2||!L.some(o=>o.n>o.hold))return'';const tot=L.reduce((s,o)=>s+o.hold*o.px,0);
+if(tot<Y-1)return `${L.map(o=>o.t).join('＋')} 全部賣掉也只有 ${Math.round(tot).toLocaleString('en-US')} 元，不夠 ${Math.round(Y).toLocaleString('en-US')} 元；不足的部分要從${g=='股票'?'其他股票（0050、00646 等）':'其他債券標的'}賣。`;
 const out=[];[[0,1],[1,0]].forEach(([a,b])=>{const A=L[a],B=L[b];if(A.hold<=0||A.hold>=A.n)return;const nb=Math.ceil((Y-A.hold*A.px)/B.px);if(nb<=B.hold)out.push(`${A.t} 全賣 ${f(A.hold)} 股＋${B.t} 賣 ${f(nb)} 股`)});
 return out.length?'單一檔持股不夠，可以兩檔一起賣：'+out.join('；或 ')+'。':''}
-function stkHTML(X,sell,rnd,yn){const L=stkList(X,rnd),f=n=>n.toLocaleString('en-US');
-let h=`<div class="sum" style="color:var(--tx)">股票${L.length>1?'，二選一':''}：</div>`+L.map(o=>`<div class="row" style="align-items:flex-start"><div>${o.t}<br><span class="sum">${o.pr}</span></div><div style="text-align:right"><b class="${sell?'bad':'good'}" style="font-size:17px">${sell?'賣':'買'} ${f(o.n)} 股</b><br><span class="sum">${yn(o.amt)}${sell&&o.n>o.hold?`；只持有 ${f(o.hold)} 股`:''}</span></div></div>`).join('');
-const c=sell?stkCombo(X):'';if(c)h+=`<div class="note" style="color:var(--tx)">${c}</div>`;return h}
+function stkHTML(X,sell,rnd,yn,g){g=g||'股票';const L=stkList(X,rnd,g),f=n=>n.toLocaleString('en-US');
+let h=`<div class="sum" style="color:var(--tx)">${g}${L.length>1?'，二選一':''}：</div>`+L.map(o=>`<div class="row" style="align-items:flex-start"><div>${o.t}<br><span class="sum">${o.pr}</span></div><div style="text-align:right"><b class="${sell?'bad':'good'}" style="font-size:17px">${sell?'賣':'買'} ${f(o.n)} 股</b><br><span class="sum">${yn(o.amt)}${sell&&o.n>o.hold?`；只持有 ${f(o.hold)} 股`:''}</span></div></div>`).join('');
+const c=sell?stkCombo(X,g):'';if(c)h+=`<div class="note" style="color:var(--tx)">${c}</div>`;return h}
 // VT 52 週高點（美元）：手動輸入優先；否則依序取即時報價 52 週高、DATA.ref 近 365 天收盤高、RAW 近 12 月收盤高
 function vtHigh52(){const vi=N.indexOf('VT');if(vi<0)return null;const now=PX[vi]/LFX,el=$('ww_vth'),man=el?(+el.value||0):0;let auto=0,src='';
 const q=QQ&&QQ['VT'],qh=q&&!q.error&&(q.fiftyTwoWeekHigh||q.high52||q.h52);
@@ -499,23 +499,20 @@ let h=inv?`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金�
 :`<div class="sum" style="font-size:14px;color:var(--tx)">股債現金合計 <b>${fm(T0)}</b>${W?` − 提領 <b>${fm(W)}</b> ＝ <b>${fm(T)}</b>`:''}；現金目標 ${pp(tg['現金'])}% ＝ ${yn(tg['現金']*T)}，${W?'提領後現金':'目前現金'} ${cc<0?'−'+yn(-cc):yn(cc)}，要補 <b>${yn(RF)}</b></div>`+(cur['黃金']?`<div class="sum">黃金 ${fm(cur['黃金'])} 不計入</div>`:'');
 h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>'+(inv?'買完後':'補完後')+'</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T0)}</span></td><td>${fm(tg[c]*T)}<br><span class="sum">${pp(tg[c])}%</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T)}</span></td></tr>`).join('')+'</table></div>';
 h+='<h2 style="margin-top:14px">這次要做的事</h2>';
-const whyH=inv?`<div class="note" style="color:var(--tx)">和目標比，${ex2(sd,ex[sd])}、${ex2(ot,ex[ot])}，從比較少的${sd}那邊買。${sd=='股票'?'下面的比例以 VT 計算。':''}</div>`:`<div class="note" style="${crashEx?'color:var(--b);font-weight:600':'color:var(--tx)'}">${why}${sd=='股票'?' 下面的比例以 VT 計算。':''}</div>`;
-if(n>0&&sd=='股票'){h+=stkHTML(RF,!inv,inv?Math.floor:Math.ceil,yn);h+=whyH}
-else if(n>0){h+=`<div class="row" style="align-items:flex-start"><div>${r.t} <span class="sum">${sd}</span><br><span class="sum">${r.pr}</span></div><div style="text-align:right"><b class="${inv?'good':'bad'}" style="font-size:17px">${VB} ${n.toLocaleString('en-US')} 股</b><br><span class="sum">${inv?`${yn(amt)} 從現金扣（整股捨去，剩 ${yn(RF-amt)} 留在現金）`:`${yn(amt)} 進現金（整股進位，多補 ${yn(amt-RF)}）`}</span></div></div>`;
-h+=whyH;
-if(!inv&&n>r.hold)h+=`<div class="note bad">${r.t} 要賣 ${n.toLocaleString('en-US')} 股，但只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。</div>`}
+const whyH=inv?`<div class="note" style="color:var(--tx)">和目標比，${ex2(sd,ex[sd])}、${ex2(ot,ex[ot])}，從比較少的${sd}那邊買。${stkList(1,Math.round,sd).length>1?'下面的比例以 '+TK[sd]+' 計算。':''}</div>`:`<div class="note" style="${crashEx?'color:var(--b);font-weight:600':'color:var(--tx)'}">${why}${stkList(1,Math.round,sd).length>1?' 下面的比例以 '+TK[sd]+' 計算。':''}</div>`;
+if(n>0){h+=stkHTML(RF,!inv,inv?Math.floor:Math.ceil,yn,sd);h+=whyH}
 else h+=`<div class="note">${inv?(RF>0?'可投入的金額不到 1 股，不用買。':'現金沒有超過目標比例，不用買。'):'現金已經達到目標比例，不用賣。'}</div>`;
 h+='<h2 style="margin-top:14px">5/25 檢查</h2><div class="tw"><table class="wwt"><tr><th>類別</th><th>'+(n>0?VB+'完後':'目前')+'</th><th>目標</th><th>差</th><th>門檻</th></tr>'+SB.map(c=>`<tr><td>${c}</td><td>${P(af[c],T)}</td><td>${pp(tg[c])}%</td><td class="${trig.includes(c)?'bad':''}">${Math.abs(dev(c))<5e-4?'':dev(c)>=0?'+':'−'}${pp(Math.abs(dev(c)))}</td><td>${pp(thr(c))}</td></tr>`).join('')+'</table></div><div class="note">差與門檻單位都是百分點。</div>';
 if(!trig.length)h+='<div class="note" style="color:var(--good);font-weight:600">未觸發 5/25，這次只要做上面一個動作。</div>';
 else{const rb=SB.map(c=>{const ri=inf(TK[c]),k=Math.round((tg[c]*T-af[c])*1e4/ri.px);return{c,...ri,k,amt:k*ri.px/1e4}}),f2={...af};rb.forEach(x=>{f2[x.c]+=x.amt;f2['現金']-=x.amt});const rs=rb.filter(x=>x.k);
 h+=`<div class="note bad">${n>0?VB+'完後':'目前'}${trig.join('、')}超出 5/25 門檻，還要再平衡（股債回到目標）：</div>`;
-h+=rs.length?'<div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>之後</th></tr>'+rs.map(x=>`<tr><td>${x.t} <span class="sum">${x.c}</span><br><span class="sum">${x.pr}</span></td><td><b class="${x.k>0?'good':'bad'}">${x.k>0?'買':'賣'} ${Math.abs(x.k).toLocaleString('en-US')} 股</b>${x.c=='股票'?stkList(x.amt,Math.round).filter(o=>o.t!=x.t).map(o=>`<br><span class="sum">或 ${o.t} ${o.n.toLocaleString('en-US')} 股</span>`).join(''):''}</td><td>${ys(x.amt)}</td><td>${P(f2[x.c],T)}</td></tr>`).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(f2['現金'],T)}</td></tr></table></div>`:'<div class="note">換算後不到 1 股，不用再動。</div>';
+h+=rs.length?'<div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>之後</th></tr>'+rs.map(x=>`<tr><td>${x.t} <span class="sum">${x.c}</span><br><span class="sum">${x.pr}</span></td><td><b class="${x.k>0?'good':'bad'}">${x.k>0?'買':'賣'} ${Math.abs(x.k).toLocaleString('en-US')} 股</b>${stkList(x.amt,Math.round,x.c).filter(o=>o.t!=x.t).map(o=>`<br><span class="sum">或 ${o.t} ${o.n.toLocaleString('en-US')} 股</span>`).join('')}</td><td>${ys(x.amt)}</td><td>${P(f2[x.c],T)}</td></tr>`).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(f2['現金'],T)}</td></tr></table></div>`:'<div class="note">換算後不到 1 股，不用再動。</div>';
 const same=rs.find(x=>x.t==r.t);if(n>0&&same){const net=(inv?n:-n)+same.k,oth=rs.filter(x=>x.t!=r.t);h+=`<div class="note"><b>合併成一次做：</b>`+[net?`${net>0?'買':'賣'} ${r.t} ${Math.abs(net).toLocaleString('en-US')} 股`:`${r.t} 不動`,...oth.map(x=>`${x.k>0?'買':'賣'} ${x.t} ${Math.abs(x.k).toLocaleString('en-US')} 股`)].join('、')+'（結果和上面兩步相同）。</div>'}}
 o.innerHTML=h}
 function wwRender(){const yn=v=>Math.round(v*1e4).toLocaleString('en-US')+' 元',ys=v=>{const r=Math.round(v*1e4);return(r>=0?'+':'−')+Math.abs(r).toLocaleString('en-US')+' 元'},fm=x=>x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' 萬';const o=$('ww_out'),m=$('ww_msg');if(!o)return;
 const HG=HASG(),C=HG?['股票','債券','黃金','現金']:['股票','債券','現金'],ID={股票:'ww_st',債券:'ww_bd',黃金:'ww_gd',現金:'ww_cs'},TK={股票:'VT',債券:'GOVT',黃金:'GLDM'};
 const INV=$('ww_inv').value=='1',ONE=$('ww_mode').value=='one',CI=ONE?['股票','債券','現金']:C;$('rww_gd').style.display=ONE||!HG?'none':'';$('rww_vth').style.display=ONE&&!INV?'':'none';{const vh=vtHigh52();if(vh){$('ww_vth').placeholder='自動 '+vh.auto.toFixed(2);$('ww_vthh').textContent=`現價 US$ ${vh.now.toFixed(2)}（距高點 −${(vh.dd*100).toFixed(1)}%，${vh.src}）`}else{$('ww_vth').placeholder='';$('ww_vthh').textContent=''}}$('ww_amtl').textContent=INV?'投入金額':'提領金額';$('ww_perl').textContent=INV?'投入頻率':'提領頻率';$('rww_per').style.display=$('ww_div').style.display=$('ww_hist').style.display=INV?'none':'';$('ww_top').style.gridTemplateColumns=INV?'1fr 1fr':'1fr 1fr 1fr';
-$('ww_n1').textContent=INV?'只看股票、債券、現金（黃金不計入比例，也不動）。投入金額先進現金，現金超過目標比例的部分，一次買進比目標少最多的那一邊：股票買 VT、債券買 GOVT，股數無條件捨去，不會花超過。已經存進現金池的錢不用再拉橫桿，橫桿放 0 就會直接用現金池超出目標的部分。買完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。':$('ww_n1w').textContent;const CW={2:'兩',3:'三',4:'四'};$('ww_n1').style.display=ONE?'':'none';$('ww_n4').style.display=ONE?'none':'';$('ww_hint').textContent=`${CW[CI.length]}格比例加總要等於 100%；留一格空白會自動用 100 減出來。`;
+$('ww_n1').textContent=INV?'只看股票、債券、現金（黃金不計入比例，也不動）。投入金額先進現金，現金超過目標比例的部分，一次買進比目標少最多的那一邊：股票買 VT（或 009826）、債券買 GOVT（或 00865B），股數無條件捨去，不會花超過。已經存進現金池的錢不用再拉橫桿，橫桿放 0 就會直接用現金池超出目標的部分。買完再對股、債用 5/25 法則檢查（現金不檢查）：與目標差超過 5 個百分點，或超過目標比例的 25%（取較小者）才需要再平衡，這時會列出還要怎麼買賣。價格有即時報價就用即時價與即時匯率，沒有就用最近收盤價。':$('ww_n1w').textContent;const CW={2:'兩',3:'三',4:'四'};$('ww_n1').style.display=ONE?'':'none';$('ww_n4').style.display=ONE?'none':'';$('ww_hint').textContent=`${CW[CI.length]}格比例加總要等於 100%；留一格空白會自動用 100 減出來。`;
 const a=aAmt(),cur={股票:0,債券:0,黃金:0,現金:0};N.forEach((n,i)=>cur[CLS(n)]+=a[i]);const T=CI.reduce((s,c)=>s+cur[c],0),TL=ONE?'股債現金':'總值';
 CI.forEach(c=>{$(ID[c]+'h').textContent=T?`目前 ${(cur[c]/T*100).toFixed(1)}%（${fm(cur[c])}）`:'';$(ID[c]).placeholder=''});
 const raw=CI.map(c=>$(ID[c]).value.trim()),bl=raw.map((v,j)=>v===''?j:-1).filter(j=>j>=0),sv=raw.reduce((s,v)=>s+(v===''?0:+v||0),0),p=raw.map(v=>v===''?0:+v||0);
@@ -548,11 +545,11 @@ const P=(v,t)=>t?(v/t*100).toFixed(1)+'%':'—',sg=v=>(v>=0?'+':'−')+fm(Math.a
 let h=`<div class="sum" style="font-size:14px;color:var(--tx)">目前總值 <b>${fm(T)}</b> ${INV?'+ 投入':'− 提領'} <b>${fm(W)}</b> ＝ ${INV?'投入':'提領'}後 <b>${fm(T2)}</b></div>`;
 h+='<div class="tw" style="margin-top:8px"><table><tr><th>類別</th><th>目前</th><th>目標</th><th>交易後</th></tr>'+C.map(c=>`<tr><td>${c}</td><td>${fm(cur[c])}<br><span class="sum">${P(cur[c],T)}</span></td><td>${fm(tg[c])}<br><span class="sum">${P(tg[c],T2)}</span></td><td>${fm(af[c])}<br><span class="sum">${P(af[c],T2)}</span></td></tr>`).join('')+'</table></div>';
 h+='<h2 style="margin-top:14px">買賣</h2><div class="tw"><table class="wwt"><tr><th>標的</th><th>動作</th><th>金額</th><th>交易後</th></tr>'+R1.map(r=>{const u=UD(r.i),pr=(u?'US$ '+(r.px/LFX).toFixed(2):'NT$ '+r.px.toFixed(2))+`<span class="sum"> ${r.live?'即時':'收盤'+(DATA&&DATA.asof&&DATA.asof[r.t]?' '+DATA.asof[r.t].slice(5).replace('-','/'):'')}</span>`;
-const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買':'賣'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`+(r.c=='股票'?stkList(r.amt,Math.round).filter(o=>o.t!=r.t).map(o=>`<br><span class="sum">或 ${o.t} ${o.n.toLocaleString('en-US')} 股</span>`).join(''):'');
+const act2=!r.n?`<span class="sum">不調整</span>`:`<b class="${r.n>0?'good':'bad'}">${r.n>0?'買':'賣'} ${Math.abs(r.n).toLocaleString('en-US')} 股</b>`+(stkList(r.amt,Math.round,r.c).filter(o=>o.t!=r.t).map(o=>`<br><span class="sum">或 ${o.t} ${o.n.toLocaleString('en-US')} 股</span>`).join(''));
 return `<tr><td>${r.t} <span class="sum">${r.c}</span><br><span class="sum">${pr}</span></td><td>${act2}</td><td>${r.n?ys(r.amt):'<span class="sum">原差 '+ys(d[r.c])+'</span>'}</td><td>${P(af[r.c],T2)}</td></tr>`}).join('')+`<tr><td>現金</td><td></td><td></td><td>${P(af['現金'],T2)}</td></tr>`+'</table></div>';
 const nt=[];
 if(sk.length)nt.push(sk.map(c=>`${c}（${TK[c]}）原本要${d[c]>=0?'買':'賣'} ${yn(Math.abs(d[c]))}`).join('、')+`，未達 ${WFR} 萬，這次不調整；`+(act.length?`差額 ${ys(sk.reduce((s,c)=>s+d[c],0))} 改由 ${act.join('、')} 依目標金額比例分攤。`:'全部項目都不調整，差額由現金支應。'));
-R1.forEach(r=>{if(r.n>=0)return;if(r.c=='股票'){const c=stkCombo(r.amt);if(c)nt.push(c)}else if(-r.n>r.hold)nt.push(`${r.t} 要賣 ${(-r.n).toLocaleString('en-US')} 股，但只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。`)});
+R1.forEach(r=>{if(r.n>=0)return;const c=stkCombo(r.amt,r.c);if(c)nt.push(c);else if(-r.n>r.hold)nt.push(`${r.t} 要賣 ${(-r.n).toLocaleString('en-US')} 股，但只持有 ${r.hold.toLocaleString('en-US')} 股；不足的部分要從同類別的其他標的賣。`)});
 const buy=R1.reduce((s,r)=>s+Math.max(0,r.amt),0),sell=R1.reduce((s,r)=>s+Math.max(0,-r.amt),0);
 nt.push(`賣出合計 ${yn(sell)}、買進合計 ${yn(buy)}；交易後現金 ${cash2<0?'−'+yn(-cash2):yn(cash2)}（${INV?'投入':'提領'}後的目標 ${yn(tg['現金'])}，差 ${(()=>{const v=Math.round((cash2-tg['現金'])*1e4);return (v>=0?'+':'−')+Math.abs(v).toLocaleString('en-US')})()} 元）。`);
 if(cash2<-1e-9)nt.push(INV?'交易後現金是負的，買太多了，請降低投入的比例或多賣一些。':'交易後現金不夠提領，請多賣一些或降低提領金額。');
