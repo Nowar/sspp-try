@@ -361,7 +361,7 @@ mk('cvA',{type:'doughnut',data:{datasets:[{data:IT.map(x=>x.v),backgroundColor:I
 options:{...small,cutout:'28%',plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.dataset._t[i.dataIndex]} ${PC(i.parsed)}（${fm(i.parsed)}）`}}}},plugins:[lab]})}
 // ---------- 即時報價（透過 Cloudflare Worker 代理 Yahoo）----------
 const QURL='https://quote.whgu.workers.dev/';let QT=null;
-const ysym=t=>t=='00865B'?'00865B.TWO':/^\d/.test(t)?t+'.TW':t;  // 00865B 在櫃買（上櫃），Yahoo 代號是 .TWO
+const ysym=t=>/^\d/.test(t)?t+'.TW':t;
 // 是否盤中：優先用 Worker 回傳的正規交易時段；舊版 Worker 沒有時，用交易所時區的平日固定時段估計（不含假日）
 function qOpen(q){const now=Date.now()/1000;if(q.rs&&q.re)return now>=q.rs&&now<q.re;
 if(/=X$/.test(q.s)){const d=new Date().getUTCDay();return d>=1&&d<=5}
