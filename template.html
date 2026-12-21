@@ -149,7 +149,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 </section>
 <section id="tabD" style="display:none">
 <div class="card"><h2>新增股利</h2>
-<div class="dvf" style="grid-template-columns:1fr 2fr"><select id="dvt"></select><input type="number" id="dva" min="0" step="1" inputmode="numeric" placeholder="金額(元)"></div>
+<div class="dvf" style="grid-template-columns:1fr 2fr"><select id="dvt"></select><input type="text" class="numc" id="dva" data-l="股利金額（元）" inputmode="numeric" autocomplete="off" placeholder="金額(元)"></div>
 <div class="dvf" style="margin-top:6px"><input type="date" id="dvd"><button id="dvadd" class="btn">新增</button></div><div class="note" id="dvmsg" style="color:var(--b);min-height:1em"></div></div>
 <div class="card"><h2>股利紀錄</h2><div class="tw"><table id="dvl"></table></div>
 <div class="pg" id="dvpg"></div>
@@ -703,7 +703,7 @@ $('txbtn').onclick=genText;$('txcp').onclick=copyText;$('tbQ').onclick=()=>tab('
 const qc=()=>{try{document.body.classList.toggle('gup',$('qcol').value=='g')}catch(e){}};$('qcol').onchange=()=>{qc();save();markSet()};qc();
 {const t=new Date();$('dvd').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
 $('dvt').innerHTML='<option value="">其他</option>'+[...N].filter(t=>!ISC(t)&&t!='0050F').sort(TKS).map(t=>`<option${t=='GOVT'?' selected':''}>${t}</option>`).join('');
-$('dvadd').onclick=()=>{const d=$('dvd').value,a=+$('dva').value,t=$('dvt').value;if(!d||!(a>0)){dvMsg('請選擇日期並輸入金額');return}const rec={id:nid(),d,t,a:Math.round(a)};DVP=0;$('dva').value='';dvApply(l=>l.push(rec),'add dividend','已新增')};
+$('dvadd').onclick=()=>{const d=$('dvd').value,a=NUM('dva'),t=$('dvt').value;if(!d||!(a>0)){dvMsg('請選擇日期並輸入金額');return}const rec={id:nid(),d,t,a:Math.round(a)};DVP=0;$('dva').value='';dvApply(l=>l.push(rec),'add dividend','已新增')};
 $('dvex').onclick=()=>{if(!DV.length){dvMsg('沒有紀錄可匯出');return}
 const csv='\uFEFFdate,ticker,amount\n'+[...DV].sort((a,b)=>a.d<b.d?-1:1).map(r=>r.d+','+(r.t||'')+','+r.a).join('\n')+'\n',t=new Date(),a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`dividends-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.csv`;
