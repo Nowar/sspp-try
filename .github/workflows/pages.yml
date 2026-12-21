@@ -2,7 +2,7 @@ name: build-and-deploy
 on:
   schedule:
     - cron: '55 5 * * *'    # 台灣時間 13:55（台股收盤後）
-    - cron: '30 6 * * *'
+    - cron: '30 12 * * *'
     - cron: '0 22 * * *'   # 台灣時間 06:00（美股收盤後）
   workflow_dispatch:
     inputs:
