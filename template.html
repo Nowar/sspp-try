@@ -253,7 +253,7 @@ const wG=a.map((x,i)=>ISC(N[i])||!(TG>0)?0:x/TG);if(ci>=0&&TG>0)wG[ci]=Math.max(
 $('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?' <span class="bad">現金池是負的</span>':'');
 {const w=wG,c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
 drawAlloc(a);if(CURTAB=='W')wwRender()}
-let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
+let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,2400000)}else clearInterval(QT);
 ['S','D','Q','W'].forEach(x=>{$('tab'+x).style.display=x==k?'':'none';$('tb'+x).classList.toggle('on',x==k)});try{localStorage.setItem('pc4tab',k)}catch(e){}
 Object.values(charts).forEach(c=>c.resize&&c.resize())}
 // ---------- 股利紀錄 ----------
