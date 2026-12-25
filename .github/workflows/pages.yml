@@ -6,9 +6,6 @@ on:
         description: '整段重抓（忽略快取）'
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths-ignore: ['data/vault.json']
 permissions:
   contents: write
   pages: write
