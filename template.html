@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>投資組合調整比較（台幣）</title>
+<script>try{var s=localStorage.getItem('pc4theme');if(s=='dark'||s=='light')document.documentElement.setAttribute('data-theme',s)}catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7480;--bd:#e2e5ea;--a:#4a6fa5;--b:#e8833a;--good:#1a8a4a;--bad:#c9372c;--live:#e9ecf0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -67,6 +68,14 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 #calc .cd{text-align:right;padding:4px 6px 8px}#calc .ce{font:15px ui-monospace,Menlo,monospace;color:var(--mu);min-height:20px;word-break:break-all}#calc .cr{font-size:26px;font-weight:700;min-height:34px}
 #calc .ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#calc button{font:inherit;font-size:20px;height:48px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);cursor:pointer}
 #calc button.op{color:var(--b);font-weight:700}#calc button.ok{background:var(--tx);color:var(--card);font-weight:700}
+/* 日夜切換撥鈕：沒按過就跟著系統，按過就記在這支裝置的瀏覽器 */
+.theme-switch{position:relative;display:inline-block;width:48px;height:28px;cursor:pointer;flex:none}
+.theme-switch input{opacity:0;width:0;height:0;position:absolute}
+.theme-slider{position:absolute;inset:0;background:var(--card);border:1px solid var(--bd);border-radius:999px;transition:background .2s,border-color .2s;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.theme-slider::before{content:"☀️";position:absolute;left:3px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;transition:transform .2s,background .2s}
+.theme-switch input:checked+.theme-slider{background:#1e293b;border-color:#475569}
+.theme-switch input:checked+.theme-slider::before{content:"🌙";transform:translate(20px,-50%);background:#334155}
+:root[data-theme="dark"] .warn{background:#3a3016;color:#f2d98a}
 #print{display:none}
 @media print{
  @page{size:A4;margin:12mm}
@@ -88,7 +97,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 </head>
 <body>
 <main>
-<div class="row" style="margin:8px 0 2px"><h1 style="margin:0">投資組合調整比較</h1><span style="display:flex;align-items:center;gap:6px"><button id="pdfbtn" class="btn2" style="font-size:13px">輸出 PDF</button></span></div>
+<div class="row" style="margin:8px 0 2px"><h1 style="margin:0">投資組合調整比較</h1><span style="display:flex;align-items:center;gap:8px"><label class="theme-switch" title="切換深色模式" aria-label="切換深色模式"><input type="checkbox" id="themetg" onchange="themeToggle(this.checked)"><span class="theme-slider"></span></label><button id="pdfbtn" class="btn2" style="font-size:13px">輸出 PDF</button></span></div>
 <div id="warn" class="warn" style="display:none">目前是合成示範資料（非真實行情），僅供預覽版面。真實資料版請用 build_site.py 產生。</div>
 
 <details class="card" id="vcard"><summary>雲端同步 <span class="sum" id="vsum"></span> <span class="sum" id="vmsg" style="color:var(--b)"></span></summary>
@@ -244,6 +253,11 @@ function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id
 function base(){const st=getComputedStyle(document.documentElement);Chart.defaults.color=st.getPropertyValue('--mu').trim()||'#888';Chart.defaults.borderColor=st.getPropertyValue('--bd').trim()||'#ddd';
 return{a:st.getPropertyValue('--a').trim()||'#4a6fa5',b:st.getPropertyValue('--b').trim()||'#e8833a'}}
 function update(){save()}
+// 日夜模式：data-theme 有值就強制，沒值就跟系統；偏好只存在這支裝置（不進雲端同步）
+function themeApply(){let s=null;try{s=localStorage.getItem('pc4theme')}catch(e){}
+if(s=='dark'||s=='light')document.documentElement.setAttribute('data-theme',s);else{s=null;document.documentElement.removeAttribute('data-theme')}
+const dk=s?s=='dark':matchMedia('(prefers-color-scheme: dark)').matches,c=$('themetg');if(c)c.checked=dk;return dk}
+function themeToggle(dk){try{localStorage.setItem('pc4theme',dk?'dark':'light')}catch(e){}themeApply();showB();try{perfRender()}catch(e){}try{snRender()}catch(e){}}
 // 「顯示未持有」關閉時隱藏沒持有的標的（現金不隱藏）
 function vis(){}
 function showB(){const{w,tot}=wA();vis();try{qNet();[1,2].forEach(lnRender)}catch(e){}if(DVOK)dvRender();const a=aAmt(),ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH'),PL=(ci>=0?a[ci]:0)+(ui>=0?a[ui]:0);
@@ -253,7 +267,7 @@ const wG=a.map((x,i)=>ISC(N[i])||!(TG>0)?0:x/TG);if(ci>=0&&TG>0)wG[ci]=Math.max(
 $('cpool').innerHTML=`≈ <b style="color:var(--tx)">${PL<0?'−'+fm(-PL):fm(PL)}</b>`+(PL<0?' <span class="bad">現金池是負的</span>':'');
 {const w=wG,c={現金:0,黃金:0,債券:0,股票:0};N.forEach((n,i)=>{c[CLS(n)]+=w[i]||0});{const K=HASG()?['現金','黃金','債券','股票']:['現金','債券','股票'];$('bcls').innerHTML=`${K.join('：')} ＝ <b>${K.map(k=>(c[k]*100).toFixed(1)).join('：')}</b><br>台灣佔股票 ＝ <b>${(()=>{const t=N.reduce((s,n,i)=>s+(TWS.has(n)?w[i]||0:0),0);return c['股票']>1e-12?(t/c['股票']*100).toFixed(1):'0.0'})()}%</b><br>00646 : VXUS ＝ <b>${(()=>{const u=w[N.indexOf('00646')]||0,x=w[N.indexOf('VXUS')]||0,s=u+x;return s>1e-12?(u/s*100).toFixed(1)+'% : '+(x/s*100).toFixed(1)+'%':'—'})()}</b>`}}
 drawAlloc(a);if(CURTAB=='W')wwRender()}
-let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,2400000)}else clearInterval(QT);
+let CURTAB='S';function tab(k){CURTAB=k;if(k=='W'){setTimeout(wwRender,0);qLoad().then(wwRender)}if(k=='Q'){qLoad();clearInterval(QT);QT=setInterval(qLoad,300000)}else clearInterval(QT);
 ['S','D','Q','W'].forEach(x=>{$('tab'+x).style.display=x==k?'':'none';$('tb'+x).classList.toggle('on',x==k)});try{localStorage.setItem('pc4tab',k)}catch(e){}
 Object.values(charts).forEach(c=>c.resize&&c.resize())}
 // ---------- 股利紀錄 ----------
@@ -677,7 +691,7 @@ return{S,ix,ds,M,F,lab,pad,labels:ix.map(j=>S[j].d.slice(5).replace('-','/')),no
 const zeroLine=(M,col,w)=>({id:'pfzero',beforeDatasetsDraw(ch){const y=ch.scales.y,v=M?1:0;if(!y||v<y.min||v>y.max)return;const p=y.getPixelForValue(v),x=ch.ctx,a=ch.chartArea;x.save();x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a.left,p);x.lineTo(a.right,p);x.stroke();x.restore()}});
 function perfRender(){const P=perfData(),w=$('pfw');if(!P){w.style.display='none';return}w.style.display='';const{S,ix,ds,M,F}=P;
 mk('pfc',{type:'line',data:{labels:P.labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:P.pad(12)}},interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:7,maxRotation:0}},y:{grace:'5%',ticks:{precision:1,callback:v=>M?v.toFixed(1):v.toFixed(1)+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12,sort:PFS}},tooltip:{itemSort:(a,b)=>(b.parsed.y??-Infinity)-(a.parsed.y??-Infinity),callbacks:{title:it=>S[ix[it[0].dataIndex]].d,label:i=>`${i.dataset.label} ${F(i.parsed.y)}`+(i.dataset.label=='淨值'?`　${Math.round(S[ix[i.dataIndex]].n).toLocaleString('en-US')} 萬`:'')}}}},plugins:[zeroLine(M,'rgba(128,128,128,.6)',1.5),P.lab(12)]});}
-function save(){try{const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(!e.id.startsWith('dv'))o[e.id]=e.type=='checkbox'?(e.checked?'1':'0'):e.value});localStorage.setItem('pc4',JSON.stringify(o))}catch(e){}}
+function save(){try{const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(!e.id.startsWith('dv')&&e.id!='themetg')o[e.id]=e.type=='checkbox'?(e.checked?'1':'0'):e.value});localStorage.setItem('pc4',JSON.stringify(o))}catch(e){}}
 const OLD=['GLDM','GOVT','VT','0050','00646','VXUS'];  // 舊版以位置編號存的欄位，轉成以代號存
 function restore(){try{$('ww_amt').dataset.pm=''}catch(e){}try{const o=JSON.parse(localStorage.getItem('pc4')||'{}');
 for(const k in o){const m=k.match(/^ds_(.+)$/);if(m){if(o[k]=='s'){const d='dl_'+m[1],v=String(o[d]||'').replace(/[^\d.]/g,'');if(+v)o[d]='-'+v}delete o[k]}}
@@ -697,7 +711,7 @@ wi('wa',DF({GLDM:30,GOVT:500,VT:300,'0050':5000,'00646':2000,VXUS:200},0),'股',
 cashUI();restore();cashBind();
 document.querySelectorAll('input.numc').forEach(e=>{fmtNum(e);e.addEventListener('input',()=>{fmtNum(e);const m=e.id.match(/^sh_(.+)_[a-d]$/);if(m)stkAgg(m[1])})});
 document.querySelectorAll('input[type=number],input[type=range],input[type=month],input.numc,select').forEach(e=>!e.id.startsWith('dv')&&e.id!='qcol'&&e.addEventListener('input',()=>{showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)}));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showB);
+themeApply();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{themeApply();showB();try{perfRender()}catch(e){}});
 $('tbD').onclick=()=>tab('D');$('pdfbtn').onclick=exportPDF;try{$('adet2').open=localStorage.getItem('pc4aaopen')=='1';$('pdet').open=localStorage.getItem('pc4popen')=='1'}catch(e){}try{$('cdet').open=localStorage.getItem('pc4copen')!='0'}catch(e){}$('cdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4copen',$('cdet').open?'1':'0')}catch(e){}});try{$('ldet').open=localStorage.getItem('pc4lopen')=='1'}catch(e){}$('ldet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4lopen',$('ldet').open?'1':'0')}catch(e){}});$('pdet').addEventListener('toggle',()=>{try{localStorage.setItem('pc4popen',$('pdet').open?'1':'0')}catch(e){}});$('adet2').addEventListener('toggle',()=>{try{localStorage.setItem('pc4aaopen',$('adet2').open?'1':'0')}catch(e){}});
 $('txbtn').onclick=genText;$('txcp').onclick=copyText;$('tbQ').onclick=()=>tab('Q');$('tbW').onclick=()=>tab('W');$('ww_inv').addEventListener('change',()=>{save();markSet();wwRender()});$('ww_q').onclick=()=>qLoad().then(wwRender);$('qbtn').onclick=qLoad;
 const qc=()=>{try{document.body.classList.toggle('gup',$('qcol').value=='g')}catch(e){}};$('qcol').onchange=()=>{qc();save();markSet()};qc();
