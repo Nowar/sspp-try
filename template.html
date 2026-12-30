@@ -212,6 +212,7 @@ details summary{cursor:pointer;font-weight:600;margin:8px 0}
 <div id="print"></div>
 <script>
 const DATA=/*__DATA__*/null;
+const HIDE_HOLD_QUOTE=new Set(['0050','00865B','VT']);
 let N=['GLDM','GOVT','VT','2454','0050','009826','00646','VXUS'],NM=['GLDM 黃金','GOVT 美公債','VT 全球股票','2454 聯發科','0050 台股','009826 全球股票(台幣)','00646 美國S&P500','VXUS 美國以外股票'];
 const UD=k=>N[k]!=='CASH'&&!/^\d/.test(N[k]);  // 美元計價＝代號不是數字開頭（現金除外）
 // 年齡以月計：AGM()＝今天的年齡（月數）；AGS(m)＝「幾歲幾個月」
@@ -733,7 +734,6 @@ function init(){
 if(DATA){const EX=new Set(['GLDM','2454']),N0=DATA.names.map(x=>x.split(' ')[0]),KP=N0.map((t,k)=>EX.has(t)?-1:k).filter(k=>k>=0);  // 不再持有的標的：就算 build 資料裡還有也不顯示
 NM=KP.map(k=>DATA.names[k]);N=KP.map(k=>N0[k]);DY=DATA.divVT||null;setRows(DATA.rows.map(r=>[r[0],...KP.map(k=>r[1+k]),r[r.length-1]]));$('src').textContent=`資料來源：${DATA.source}；${DATA.proxyNote?DATA.proxyNote+'；':''}更新日 ${DATA.updated}；各標的最新價日期：${Object.entries(DATA.asof||{}).filter(([k])=>!EX.has(k)).map(([k,v])=>k+' '+v).join('、')}。美元資產以當月底 USD/TWD 換算成台幣。`}
 else{setRows(demoRows());$('warn').style.display='block'}
-const HIDE_HOLD_QUOTE=new Set(['0050','00865B','VT']);
 const US=(n,i,d,sub)=>{const hd=HIDE_HOLD_QUOTE.has(N[i])?' style="display:none"':'',bx=BOX(N[i]),per=bx.length==4?2:bx.length,cell=([k,lb],j)=>`<div><input type="text" class="numc" id="sh_${N[i]}_${k}" data-l="${N[i]} ${lb}" placeholder="${lb}" value="${j?'':d}" inputmode="numeric" autocomplete="off"></div>`,rows=[];for(let j=0;j<bx.length;j+=per)rows.push(`<div class="crow"${hd?' style="display:none"':' style="margin-bottom:'+(j+per<bx.length?'4px':'8px')+'"'}>`+bx.slice(j,j+per).map((x,q)=>cell(x,j+q)).join('')+'</div>');
 return `<div class="row" id="rsh_${N[i]}"${hd||' style="margin-bottom:2px"'}><label>${n}<div class="sum" id="${sub}${i}"></div></label><input type="hidden" id="sh_${N[i]}" value="${d}"></div>`+rows.join('')};
 const wi=(p,d,u,ip,sub)=>{$(p).innerHTML=NM.map((n,i)=>{const hd=ip=='sh'&&HIDE_HOLD_QUOTE.has(N[i])?' style="display:none"':'';return TWO(N[i])&&ip=='sh'?US(n,i,d[i],sub):`<div class="row" id="r${ip}_${N[i]}"${hd}><label>${n}<div class="sum" id="${sub}${i}"></div></label><span>${ip=='sh'?`<input type="text" class="numc" id="${ip}_${N[i]}" value="${d[i]}" inputmode="numeric" autocomplete="off">`:`<input type="number" id="${ip}_${N[i]}" value="${d[i]}" min="0" step="any" inputmode="decimal">`} ${(ISC(N[i])||N[i]=='0050F')&&ip=='sh'?UN(i):u}</span></div>`}).join('')};
