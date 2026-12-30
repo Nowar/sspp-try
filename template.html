@@ -464,9 +464,9 @@ const j=await r.json(),Q=Object.fromEntries(j.q.map(x=>[x.s,x])),fx=Q['TWD=X'],o
 let tv=0,tp=0,lv=0,lp=0,ln=0,h='<tr><th>標的</th><th>價格</th><th>漲跌</th><th>市值／今日</th><th>時間</th></tr>';
 const chg=(c,pc)=>`${c>0?'+':''}${c.toFixed(2)}<br>${c>0?'+':''}${(pc*100).toFixed(2)}%`,cl=c=>c>0?'up':c<0?'dn':'';
 L.forEach(i=>{const t=N[i],q=Q[ysym(t)],sh=NUM('sh_'+t)||0,usd=UD(i);
-if(!q||q.error||q.price==null||(usd&&!okfx)){h+=`<tr><td>${t}</td><td colspan="4" class="note">${q&&q.error||'無資料'}</td></tr>`;return}
+if(!q||q.error||q.price==null||(usd&&!okfx)){if(!HIDE_HOLD_QUOTE.has(t))h+=`<tr><td>${t}</td><td colspan="4" class="note">${q&&q.error||'無資料'}</td></tr>`;return}
 const c=q.price-q.prev,v=sh*q.price*(usd?fx.price:1)/1e4,vp=sh*q.prev*(usd?fx.prev:1)/1e4,dv=v-vp;tv+=v;tp+=vp;if(sh&&qOpen(q)){lv+=v;lp+=vp;ln++}
-h+=`<tr class="${qOpen(q)?'live':''}"><td>${t}</td><td>${q.price.toFixed(2)}<br><span class="sum">${usd?'US$':'NT$'}</span>${qExt(q)}</td><td class="${cl(c)}">${chg(c,q.prev?c/q.prev:0)}</td><td>${sh?fm(v)+`<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span>`:'<span class="sum">未持有</span>'}</td><td class="sum">${qTime(q)}</td></tr>`});
+if(!HIDE_HOLD_QUOTE.has(t))h+=`<tr class="${qOpen(q)?'live':''}"><td>${t}</td><td>${q.price.toFixed(2)}<br><span class="sum">${usd?'US$':'NT$'}</span>${qExt(q)}</td><td class="${cl(c)}">${chg(c,q.prev?c/q.prev:0)}</td><td>${sh?fm(v)+`<br><span class="${cl(dv)}">${dv>=0?'+':''}${dv.toFixed(1)} 萬</span>`:'<span class="sum">未持有</span>'}</td><td class="sum">${qTime(q)}</td></tr>`});
 {const f=NUM('sh_0050F')/1e4;if(f>0){tv+=f;tp+=f}}
 {const c=NUM('sh_CASH'),u=NUM('sh_USDCASH'),uv=okfx?u*fx.price/1e4:0,up=okfx?u*fx.prev/1e4:0;if(c){tv+=c;tp+=c}
 if(u&&okfx){tv+=uv;tp+=up}}
@@ -733,9 +733,10 @@ function init(){
 if(DATA){const EX=new Set(['GLDM','2454']),N0=DATA.names.map(x=>x.split(' ')[0]),KP=N0.map((t,k)=>EX.has(t)?-1:k).filter(k=>k>=0);  // 不再持有的標的：就算 build 資料裡還有也不顯示
 NM=KP.map(k=>DATA.names[k]);N=KP.map(k=>N0[k]);DY=DATA.divVT||null;setRows(DATA.rows.map(r=>[r[0],...KP.map(k=>r[1+k]),r[r.length-1]]));$('src').textContent=`資料來源：${DATA.source}；${DATA.proxyNote?DATA.proxyNote+'；':''}更新日 ${DATA.updated}；各標的最新價日期：${Object.entries(DATA.asof||{}).filter(([k])=>!EX.has(k)).map(([k,v])=>k+' '+v).join('、')}。美元資產以當月底 USD/TWD 換算成台幣。`}
 else{setRows(demoRows());$('warn').style.display='block'}
-const US=(n,i,d,sub)=>{const bx=BOX(N[i]),per=bx.length==4?2:bx.length,cell=([k,lb],j)=>`<div><input type="text" class="numc" id="sh_${N[i]}_${k}" data-l="${N[i]} ${lb}" placeholder="${lb}" value="${j?'':d}" inputmode="numeric" autocomplete="off"></div>`,rows=[];for(let j=0;j<bx.length;j+=per)rows.push('<div class="crow" style="margin-bottom:'+(j+per<bx.length?'4px':'8px')+'">'+bx.slice(j,j+per).map((x,q)=>cell(x,j+q)).join('')+'</div>');
-return `<div class="row" id="rsh_${N[i]}" style="margin-bottom:2px"><label>${n}<div class="sum" id="${sub}${i}"></div></label><input type="hidden" id="sh_${N[i]}" value="${d}"></div>`+rows.join('')};
-const wi=(p,d,u,ip,sub)=>{$(p).innerHTML=NM.map((n,i)=>TWO(N[i])&&ip=='sh'?US(n,i,d[i],sub):`<div class="row" id="r${ip}_${N[i]}"><label>${n}<div class="sum" id="${sub}${i}"></div></label><span>${ip=='sh'?`<input type="text" class="numc" id="${ip}_${N[i]}" value="${d[i]}" inputmode="numeric" autocomplete="off">`:`<input type="number" id="${ip}_${N[i]}" value="${d[i]}" min="0" step="any" inputmode="decimal">`} ${(ISC(N[i])||N[i]=='0050F')&&ip=='sh'?UN(i):u}</span></div>`).join('')};
+const HIDE_HOLD_QUOTE=new Set(['0050','00865B','VT']);
+const US=(n,i,d,sub)=>{const hd=HIDE_HOLD_QUOTE.has(N[i])?' style="display:none"':'',bx=BOX(N[i]),per=bx.length==4?2:bx.length,cell=([k,lb],j)=>`<div><input type="text" class="numc" id="sh_${N[i]}_${k}" data-l="${N[i]} ${lb}" placeholder="${lb}" value="${j?'':d}" inputmode="numeric" autocomplete="off"></div>`,rows=[];for(let j=0;j<bx.length;j+=per)rows.push(`<div class="crow"${hd?' style="display:none"':' style="margin-bottom:'+(j+per<bx.length?'4px':'8px')+'"'}>`+bx.slice(j,j+per).map((x,q)=>cell(x,j+q)).join('')+'</div>');
+return `<div class="row" id="rsh_${N[i]}"${hd||' style="margin-bottom:2px"'}><label>${n}<div class="sum" id="${sub}${i}"></div></label><input type="hidden" id="sh_${N[i]}" value="${d}"></div>`+rows.join('')};
+const wi=(p,d,u,ip,sub)=>{$(p).innerHTML=NM.map((n,i)=>{const hd=ip=='sh'&&HIDE_HOLD_QUOTE.has(N[i])?' style="display:none"':'';return TWO(N[i])&&ip=='sh'?US(n,i,d[i],sub):`<div class="row" id="r${ip}_${N[i]}"${hd}><label>${n}<div class="sum" id="${sub}${i}"></div></label><span>${ip=='sh'?`<input type="text" class="numc" id="${ip}_${N[i]}" value="${d[i]}" inputmode="numeric" autocomplete="off">`:`<input type="number" id="${ip}_${N[i]}" value="${d[i]}" min="0" step="any" inputmode="decimal">`} ${(ISC(N[i])||N[i]=='0050F')&&ip=='sh'?UN(i):u}</span></div>`}).join('')};
 livePX();
 const DF=(o,v)=>N.map(t=>t in o?o[t]:v);
 wi('wa',DF({GLDM:30,GOVT:500,VT:300,'0050':5000,'00646':2000,VXUS:200},0),'股','sh','am');
