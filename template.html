@@ -61,6 +61,7 @@ input[type=range]{width:100%;height:32px;margin:4px 0 0;padding:0;border:0;backg
 .hyrow{display:flex;align-items:center;gap:4px;margin:5px 0;font-size:13px}
 .hyrow .hynm{width:72px;flex:none;color:var(--tx);white-space:nowrap}
 .hyrow .hynm small{display:block;font-size:10px;line-height:1.3;color:var(--mu)}
+.hyrow .hynmin{width:72px;flex:none;min-width:0;padding:6px 4px;font-size:13px}
 .hyrow .hyamt{flex:1.25;min-width:0;width:100%;text-align:right;padding:6px 5px;font-size:13px}
 .hyrow .hyrt{width:56px;flex:none;text-align:right;padding:6px 4px;font-size:13px}
 .hyrow .hyint{flex:1;min-width:0;width:100%;text-align:right;padding:6px 5px;font-size:13px;color:var(--mu);cursor:default}
@@ -478,12 +479,13 @@ $('qsum').innerHTML=tv?`總市值 <b>${fm(tv)}</b>，`+(ln?`盤中變動 <b clas
 try{perfRender()}catch(e){}const n=new Date(),p=x=>String(x).padStart(2,'0');$('qmsg').textContent=`更新於 ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`}
 catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
 // ---------- 現金分帳戶：台幣（元，整數）與美元（小數兩位）分開填，加總寫回 sh_CASH（萬）與 sh_USDCASH（美元） ----------
+const TDB=[['td_1','定存1'],['td_2','定存2'],['td_3','定存3'],['td_4','定存4'],['td_5','定存5']];
 const HYB=[['cs_cloudbank','CloudBank'],['cs_ileo','iLEO'],['cs_obank','王道'],['cs_rakuten','樂天'],['cs_dawho','Dawho']];
 const LIQB=[['cs_ctbc','中信'],['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_cathay','國泰']];
-const CSB=[...HYB,...LIQB],CSN={cs_dawho:'➡️貸款 ➡️DCA',cs_fubon:'➡️DCA'},  /* 扣款提醒小字 */
+const CSB=[...TDB,...HYB,...LIQB],CSN={cs_dawho:'➡️貸款 ➡️DCA',cs_fubon:'➡️DCA'},  /* 扣款提醒小字 */
 UCB=[['us_cloudbank','CloudBank 美元']],TSB=[['ts_fubon','富邦途中'],['ts_sinopac','永豐途中'],['ts_cathay','國泰途中']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
 function fmtDec(e){const v=String(e.value),ng=e.classList.contains('sg')&&/^\s*[-−]/.test(v);let t=v.replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'').slice(0,2);let[a,b]=t.split('.');a=a.replace(/^0+(?=\d)/,'');const f=(ng?'-':'')+(a?Number(a).toLocaleString('en-US'):(b!=null?'0':''))+(b!=null?'.'+b:'');if(f!==v){const pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/[^\d.]/g,'').length;e.value=f;let n=0,p=0;while(p<f.length&&n<before){if(/[\d.]/.test(f[p]))n++;p++}try{e.setSelectionRange(p,p)}catch(x){}}}
-function hyCalc(){const calcGrp=(L,sid)=>{let totAmt=0,totInt=0;L.forEach(([id])=>{const amt=NUM(id),rt=+($(id+'_r')&&$(id+'_r').value)||0,mi=Math.round(Math.max(0,amt)*(rt/100)/12);totAmt+=amt;totInt+=mi;const ie=$(id+'_i');if(ie)ie.value=mi.toLocaleString('en-US')});const s=$(sid);if(s)s.textContent=`小計 ${totAmt.toLocaleString('en-US')} 元｜預估月息 ${totInt.toLocaleString('en-US')} 元`};calcGrp(HYB,'hysum');calcGrp(LIQB,'liqsum')}
+function hyCalc(){const calcGrp=(L,sid)=>{let totAmt=0,totInt=0;L.forEach(([id])=>{const amt=NUM(id),rt=+($(id+'_r')&&$(id+'_r').value)||0,mi=Math.round(Math.max(0,amt)*(rt/100)/12);totAmt+=amt;totInt+=mi;const ie=$(id+'_i');if(ie)ie.value=mi.toLocaleString('en-US')});const s=$(sid);if(s)s.textContent=`小計 ${totAmt.toLocaleString('en-US')} 元｜預估月息 ${totInt.toLocaleString('en-US')} 元`};calcGrp(TDB,'tdsum');calcGrp(HYB,'hysum');calcGrp(LIQB,'liqsum')}
 function cashAgg(mig){const val=id=>$(id)?$(id).value.trim():'',two=(L,h,mult,dec)=>{const e=$(h);if(!e)return;const any=L.some(([id])=>val(id)!=='');
 if(!any&&mig){const o=NUM(h);if(o>0){const f=$(L[0][0]);f.value=dec?(Math.round(o*mult*100)/100).toString():String(Math.round(o*mult));dec?fmtDec(f):fmtNum(f)}else return}
 const t=L.reduce((s,[id])=>s+NUM(id),0);e.value=String(+(t/mult).toFixed(8))};
@@ -491,13 +493,15 @@ two([...CSB,...TSB],'sh_CASH',1e4,0);two([...USB,...UCB],'sh_USDCASH',1,1);hyCal
 N.forEach(n=>{const bx=BOX(n);if(!bx||!$('sh_'+n))return;const es=bx.map(([k])=>$('sh_'+n+'_'+k));if(es.some(x=>!x))return;if(mig&&es.every(x=>x.value.trim()==='')&&NUM('sh_'+n)>0)es[0].value=String(NUM('sh_'+n));es.forEach(fmtNum);stkAgg(n)})}
 function cashUI(){const g=(L,dec)=>`<div class="cgrid">`+L.map(([id,nm])=>`<div>${nm}<input type="text" class="numb sg${dec?' dec':''}" id="${id}" autocomplete="off" placeholder="${dec?'US$':'元'}"></div>`).join('')+'</div>';
 const mkRows=L=>L.map(([id,nm])=>`<div class="hyrow"><span class="hynm">${nm}${CSN[id]?`<small>${CSN[id]}</small>`:''}</span><input type="text" class="numb sg hyamt" id="${id}" data-l="${nm}" autocomplete="off" placeholder="元"><span class="hysym">×</span><input type="number" class="hyrt" id="${id}_r" min="0" step="0.01" inputmode="decimal" placeholder="利率%"><span class="hysym">=</span><input type="text" class="hyint" id="${id}_i" readonly value="0" tabindex="-1" title="預估每月利息（元）"></div>`).join('');
+const mkTDRows=L=>L.map(([id,nm])=>`<div class="hyrow"><input type="text" class="hynmin" id="${id}_n" placeholder="銀行名稱" autocomplete="off"><input type="text" class="numb sg hyamt" id="${id}" data-l="${nm}" autocomplete="off" placeholder="元"><span class="hysym">×</span><input type="number" class="hyrt" id="${id}_r" min="0" step="0.01" inputmode="decimal" placeholder="利率%"><span class="hysym">=</span><input type="text" class="hyint" id="${id}_i" readonly value="0" tabindex="-1" title="預估每月利息（元）"></div>`).join('');
 ['CASH','USDCASH'].forEach(t=>{const r=$('rsh_'+t);if(r)r.remove()});const ci=N.indexOf('CASH'),ui=N.indexOf('USDCASH');
 $('wcash').innerHTML=`<div id="rsh_CASH"><div class="row" style="margin:4px 0 0"><label>台幣現金<div class="sum" id="am${ci}"></div><div class="sum" id="clsum"></div></label><input type="hidden" id="sh_CASH" value="0"><span class="sum" style="white-space:nowrap">額度利率 <input type="number" id="cs_rate" min="0" step="0.01" inputmode="decimal" style="width:64px;padding:5px 6px"> %</span></div>`+
+`<div class="csub"><span>台幣高利定存</span><span class="sum" id="tdsum" style="font-weight:400"></span></div>${mkTDRows(TDB)}`+
 `<div class="csub"><span>台幣高利活儲</span><span class="sum" id="hysum" style="font-weight:400"></span></div>${mkRows(HYB)}`+
 `<div class="csub"><span>台幣流動現金</span><span class="sum" id="liqsum" style="font-weight:400"></span></div>${mkRows(LIQB)}</div>`+
 `<div id="rsh_TSB"><div class="row" style="margin:4px 0 0"><label>台幣在途款<div class="sum" id="tssum"></div></label></div>${g(TSB,0)}</div>`+
 `<div id="rsh_USDCASH"><div class="row" style="margin:4px 0 0"><label>美元現金／在途款<div class="sum" id="am${ui}"></div></label><input type="hidden" id="sh_USDCASH" value="0"></div><div class="cgrid" style="grid-template-columns:1fr;margin-bottom:6px"><div>${UCB[0][1]}<input type="text" class="numb sg dec" id="${UCB[0][0]}" autocomplete="off" placeholder="US$"></div></div>${g(USB,1)}</div>`}
-function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});CSB.forEach(([id])=>{const r=$(id+'_r');if(r)r.addEventListener('input',()=>{hyCalc();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1);calcInit()}
+function cashBind(){document.querySelectorAll('input.numb').forEach(e=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);e.addEventListener('input',()=>{e.classList.contains('dec')?fmtDec(e):fmtNum(e);cashAgg();showB();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});CSB.forEach(([id])=>{const r=$(id+'_r');if(r)r.addEventListener('input',()=>{hyCalc();markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)});const nm=$(id+'_n');if(nm)nm.addEventListener('input',()=>{markSet();clearTimeout(window.tm);window.tm=setTimeout(update,250)})});cashAgg(1);calcInit()}
 // 有持有黃金（股數不是 0）才把黃金列進比例
 const HASG=()=>N.some(n=>CLS(n)=='黃金'&&NUM('sh_'+n)!=0);
 // ---------- 小計算機：點現金輸入格跳出，可以加減乘除，按「確定」填回 ----------
