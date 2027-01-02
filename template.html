@@ -480,7 +480,7 @@ catch(e){$('qmsg').textContent='抓不到即時報價：'+e.message}}
 // ---------- 現金分帳戶：台幣（元，整數）與美元（小數兩位）分開填，加總寫回 sh_CASH（萬）與 sh_USDCASH（美元） ----------
 const HYB=[['cs_cloudbank','CloudBank'],['cs_ileo','iLEO'],['cs_obank','王道'],['cs_rakuten','樂天'],['cs_dawho','Dawho']];
 const LIQB=[['cs_ctbc','中信'],['cs_fubon','富邦'],['cs_sinopac','永豐'],['cs_cathay','國泰']];
-const CSB=[...HYB,...LIQB],CSN={cs_dawho:'➡️信貸 ➡️DCA',cs_fubon:'➡️DCA',cs_sinopac:'➡️房貸'},  /* 扣款提醒小字 */
+const CSB=[...HYB,...LIQB],CSN={cs_dawho:'➡️貸款 ➡️DCA',cs_fubon:'➡️DCA'},  /* 扣款提醒小字 */
 UCB=[['us_cloudbank','CloudBank 美元']],TSB=[['ts_fubon','富邦途中'],['ts_sinopac','永豐途中'],['ts_cathay','國泰途中']],USB=[['us_fubon','富邦途中'],['us_sinopac','永豐途中'],['us_cathay','國泰途中']];
 function fmtDec(e){const v=String(e.value),ng=e.classList.contains('sg')&&/^\s*[-−]/.test(v);let t=v.replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'').slice(0,2);let[a,b]=t.split('.');a=a.replace(/^0+(?=\d)/,'');const f=(ng?'-':'')+(a?Number(a).toLocaleString('en-US'):(b!=null?'0':''))+(b!=null?'.'+b:'');if(f!==v){const pos=e.selectionStart==null?v.length:e.selectionStart,before=v.slice(0,pos).replace(/[^\d.]/g,'').length;e.value=f;let n=0,p=0;while(p<f.length&&n<before){if(/[\d.]/.test(f[p]))n++;p++}try{e.setSelectionRange(p,p)}catch(x){}}}
 function hyCalc(){const calcGrp=(L,sid)=>{let totAmt=0,totInt=0;L.forEach(([id])=>{const amt=NUM(id),rt=+($(id+'_r')&&$(id+'_r').value)||0,mi=Math.round(Math.max(0,amt)*(rt/100)/12);totAmt+=amt;totInt+=mi;const ie=$(id+'_i');if(ie)ie.value=mi.toLocaleString('en-US')});const s=$(sid);if(s)s.textContent=`小計 ${totAmt.toLocaleString('en-US')} 元｜預估月息 ${totInt.toLocaleString('en-US')} 元`};calcGrp(HYB,'hysum');calcGrp(LIQB,'liqsum')}
